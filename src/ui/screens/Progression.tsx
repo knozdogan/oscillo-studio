@@ -54,7 +54,7 @@ export function ProgressionScreen() {
     d.dropPending();
     const s = d.stats();
     if (!s.judged) return;
-    const r = recordSession(data.value, { drill: 'progression', key: progKey(i), count: s.clean, judged: s.judged, medianOffsetMs: s.medianOffsetMs, bpm: settings.value.bpm });
+    const r = recordSession(data.value, { drill: 'progression', key: progKey(i), count: s.clean, judged: s.judged, medianOffsetMs: s.medianOffsetMs, bpm: s.bpm });
     setData(() => r.data);
   };
 

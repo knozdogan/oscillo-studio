@@ -204,6 +204,26 @@ describe('progression drill', () => {
     expect(st.timing).toBe('late');
     expect(st.tip.key).toBe('tipLate');
   });
+  it('timing tile: missed bars do not count against on-the-beat bars', () => {
+    const d = new ProgressionDrill(['E5', 'A5', 'E5', 'A5'], 0);
+    beats(100, 8).forEach((b) => d.onBeat(b));
+    // Four bars on time, four bars missed: every strum was on the beat.
+    d.bars.slice(0, 4).forEach((b) => { d.onOnset(b.beat1 + 0.01); d.onReports(b.beat1 + 0.3, { [b.chord]: report() }); });
+    d.tick(100);
+    const st = d.stats();
+    expect(st.judged).toBe(8);
+    expect(st.timing).toBe('onBeat');
+  });
+  it('stats report the tempo the bars were played at, not a later setting', () => {
+    const d = new ProgressionDrill(['G', 'C'], 0);
+    beats(80, 5).forEach((b) => d.onBeat(b));
+    d.tick(100);
+    expect(d.stats().bpm).toBe(80);
+    const mixed = new ProgressionDrill(['G', 'C'], 0);
+    [...beats(60, 1), ...beats(90, 3)].filter((b) => !b.countIn).forEach((b, i) => mixed.onBeat({ ...b, time: i }));
+    mixed.tick(1000);
+    expect(mixed.stats().bpm).toBe(90);
+  });
 });
 
 describe('calibration run', () => {

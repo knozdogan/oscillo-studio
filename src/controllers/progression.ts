@@ -81,14 +81,18 @@ export class ProgressionDrill {
   stats() {
     const judged = this.bars.filter((b) => b.result);
     const clean = judged.filter((b) => b.result === 'clean').length;
-    const offs = judged.map((b) => b.offsetMs).filter((o): o is number => o !== null);
-    const onBeat = judged.filter((b) => b.offsetMs !== null && Math.abs(b.offsetMs) <= windows(b.bpm).onTime).length;
-    const sorted = [...offs].sort((a, b) => a - b);
+    // Timing is judged over bars that had a strum; missed bars (no offset) say nothing about timing.
+    const played = judged.filter((b) => b.offsetMs !== null);
+    const onBeat = played.filter((b) => Math.abs(b.offsetMs!) <= windows(b.bpm).onTime).length;
+    const sorted = played.map((b) => b.offsetMs!).sort((a, b) => a - b);
     const median = sorted.length ? sorted[sorted.length >> 1] : 0;
     let timing: 'onBeat' | 'late' | 'early' = 'onBeat';
-    if (offs.length && onBeat / judged.length < 0.75) timing = median < 0 ? 'early' : 'late';
+    if (played.length && onBeat / played.length < 0.75) timing = median < 0 ? 'early' : 'late';
+    // The tempo the judged bars were played at (the setting may have changed since).
+    const bpms = judged.map((b) => b.bpm).sort((a, b) => a - b);
+    const bpm = bpms.length ? bpms[bpms.length >> 1] : 0;
     const lastBad = [...judged].reverse().find((b) => b.result !== 'clean');
     const tip: { key: TipKey; chord: string } = lastBad && lastBad.result !== 'clean' ? { key: RESULT_TIP[lastBad.result!], chord: lastBad.chord } : { key: 'tipOn', chord: '' };
-    return { clean, judged: judged.length, medianOffsetMs: median, timing, tip };
+    return { clean, judged: judged.length, medianOffsetMs: median, timing, tip, bpm };
   }
 }
