@@ -8,11 +8,11 @@ import { chordById, PAIRS } from '../../data/chords';
 import { TUNINGS } from '../../data/tunings';
 import type { ChordReport } from '../../dsp/chordCheck';
 import { lang, t } from '../../i18n';
-import { navigate } from '../../state/router';
 import { data, setData, setSettings, settings } from '../../state/store';
 import { currentStreak, recordSession } from '../../store/storage';
 import { isMobile, politeMsg } from '../../state/ui';
 import { useKeys } from '../keys';
+import { startMic } from '../mic';
 import { beatAt, clock, countInNumber, DrillsAside, DrillTabs } from '../components/Drills';
 import { CheckIcon, PauseIcon, PlayIcon } from '../components/icons';
 import { LiveNeck, MiniNeck, NextDots } from '../components/Neck';
@@ -32,7 +32,7 @@ export function PracticeScreen() {
   const drill = useMemo(() => new ChangesDrill(pair), [pairIdx]);
   const [, rerender] = useState(0);
   const [summary, setSummary] = useState<Summary | null>(null);
-  const [report, setReport] = useState<Record<string, ChordReport>>({});
+  const reportR = useRef<Record<string, ChordReport>>({});
   const metro = useRef<Metronome | null>(null);
   const beats = useRef<Beat[]>([]);
   const drillRef = useRef(drill);
@@ -46,7 +46,7 @@ export function PracticeScreen() {
       const d = drillRef.current;
       if (m.type === 'onset') d.onOnset(m.t);
       else if (m.type === 'chord') {
-        setReport(m.reports);
+        reportR.current = m.reports;
         if (d.onReports(m.t, m.reports)) politeMsg.value = String(d.count);
       }
     });
@@ -62,7 +62,7 @@ export function PracticeScreen() {
   useEffect(() => () => { stopAudio(); engine.setMode('idle'); engine.stop(); }, []);
 
   // A new pair resets everything.
-  useEffect(() => { stopAudio(); setSummary(null); setReport({}); engine.send({ type: 'chord', targets: pair, open, a4: st.a4 }); }, [pairIdx, st.tuning, st.a4]);
+  useEffect(() => { stopAudio(); if (engine.active) { engine.setMode('idle'); engine.stop(); } setSummary(null); reportR.current = {}; engine.send({ type: 'chord', targets: pair, open, a4: st.a4 }); }, [pairIdx, st.tuning, st.a4]);
 
   function finish(d: ChangesDrill) {
     stopAudio();
@@ -79,7 +79,7 @@ export function PracticeScreen() {
     const ctx = engine.ensureContext();
     engine.send({ type: 'chord', targets: pair, open, a4: st.a4 });
     engine.setMode('chord');
-    if (!(await engine.start())) { navigate('mic'); return; }
+    if (!(await startMic())) return;
     setSummary(null);
     beats.current = [];
     const m = new Metronome(ctx, { bpm: st.bpm, click: st.clickSound, mobile });
@@ -100,6 +100,7 @@ export function PracticeScreen() {
 
   useKeys((e) => {
     if (e.key === ' ' || e.code === 'Space') { toggle(); return true; }
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { pick((pairIdx + (e.key === 'ArrowRight' ? 1 : -1) + PAIRS.length) % PAIRS.length); return true; }
     if (e.key === 'ArrowUp') { setBpm(st.bpm + (e.shiftKey ? 1 : 5)); return true; }
     if (e.key === 'ArrowDown') { setBpm(st.bpm - (e.shiftKey ? 1 : 5)); return true; }
     return false;
@@ -117,7 +118,7 @@ export function PracticeScreen() {
   const behind = first ? '' : drill.ahead(best, now) ? t('ahead') : t('behind', { n: Math.max(1, best - drill.count) });
   const progress = Math.round(100 * (1 - remaining / drill.duration));
   const nowC = chordById(drill.now), nextC = chordById(drill.next);
-  const live = report[drill.now];
+  const live = reportR.current[drill.now];
   const listening = engine.status.value === 'on' && running;
   const looks = nowC.fr.map((f, s) => {
     const l = rowLook(listening ? live?.strings.find((x) => x.string === s)?.state : undefined, f >= 0);
@@ -220,13 +221,13 @@ export function PracticeScreen() {
   const card = (id: string, isNow: boolean) => {
     const c = chordById(id);
     return (
-      <div style={{ borderRadius: '18px', padding: '16px', background: isNow ? 'var(--surface-2)' : 'transparent', border: `2px solid ${isNow ? 'var(--text)' : 'var(--surface-sel)'}`, opacity: isNow ? 1 : 0.7, display: 'flex', flexDirection: 'column', gap: '12px' }}>
+      <div style={{ borderRadius: '18px', padding: '16px', background: isNow ? 'var(--surface-2)' : 'transparent', border: `2px solid ${isNow ? 'var(--text)' : 'var(--surface-sel)'}`, display: 'flex', flexDirection: 'column', gap: '12px' }}>
         <div style={{ display: 'flex', alignItems: 'baseline', gap: '10px' }}>
           <span style={{ fontSize: '12px', fontWeight: 600, letterSpacing: '0.06em', color: isNow ? 'var(--ok)' : 'var(--text-3)' }}>{isNow ? t('now') : t('next')}</span>
           <span style={{ fontSize: '44px', fontWeight: 600, letterSpacing: '-0.04em', lineHeight: 1 }}>{c.id}</span>
           <span style={{ fontSize: '14px', color: 'var(--text-3)' }}>{c.name[lang.value]}</span>
         </div>
-        <MiniNeck chord={c} mobile={false} />
+        <MiniNeck chord={c} mobile={false} dim={!isNow} />
       </div>
     );
   };

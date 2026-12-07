@@ -44,6 +44,7 @@ export class Engine {
   private deviceId: string | null = null;
   private devTimer: ReturnType<typeof setTimeout> | null = null;
   private wired = false;
+  private pending: Promise<boolean> | null = null;
 
   on(fn: (m: WorkerToMain) => void) { this.listeners.add(fn); return () => { this.listeners.delete(fn); }; }
 
@@ -84,9 +85,17 @@ export class Engine {
    * Opens the mic and starts analysis. Resolves true when listening. Call from a user gesture when
    * possible: the AudioContext is created/resumed synchronously before the first await.
    */
-  async start(): Promise<boolean> {
-    if (this.status.value === 'on') return true;
+  start(): Promise<boolean> {
+    if (this.status.value === 'on') return Promise.resolve(true);
     if (this.status.value === 'paused') return this.resume();
+    // A second call while starting (double tap, two screens) shares the first attempt.
+    if (this.status.value === 'starting' && this.pending) return this.pending;
+    const p = this.startInner().finally(() => { if (this.pending === p) this.pending = null; });
+    this.pending = p;
+    return p;
+  }
+
+  private async startInner(): Promise<boolean> {
     const ctx = this.ensureContext();
     const gen = ++this.gen;
     this.status.value = 'starting';

@@ -1,0 +1,37 @@
+import type { Beat } from '../audio/metronome';
+import type { Chord } from '../data/chords';
+import { NOTE_NAMES } from '../dsp/notes';
+
+/** Small pure helpers used by the screens (unit-tested in tests/ui_logic.test.ts). */
+
+/** Peak level → 0–100 meter (−60 dBFS … 0 dBFS); the top 12 % is the clip zone. */
+export const levelPct = (peak: number) => Math.max(0, Math.min(100, Math.round(((20 * Math.log10(peak + 1e-9) + 60) / 60) * 100)));
+
+const FLATS: Record<string, string> = { 'C#': 'D♭', 'D#': 'E♭', 'F#': 'G♭', 'G#': 'A♭', 'A#': 'B♭' };
+/** Note name for a MIDI number; the ½-step-down tuning reads in flats like the Settings board. */
+export function noteOf(midi: number, flats: boolean) {
+  const n = NOTE_NAMES[((midi % 12) + 12) % 12];
+  return { name: flats ? FLATS[n] ?? n : n, octave: Math.floor(midi / 12) - 1 };
+}
+
+/** Pitch classes of the played notes, low to high, without repeats. */
+export function chordNotes(c: Chord, open: number[]): string {
+  const out: string[] = [];
+  c.fr.forEach((f, s) => { if (f >= 0) { const n = NOTE_NAMES[(open[s] + f) % 12]; if (!out.includes(n)) out.push(n); } });
+  return out.join(' · ');
+}
+
+/** The beat the listener hears at `heard` (last scheduled beat at or before it). */
+export function beatAt(beats: Beat[], heard: number): Beat | null {
+  for (let i = beats.length - 1; i >= 0; i--) if (beats[i].time <= heard) return beats[i];
+  return null;
+}
+
+/** Count-in number 4-3-2-1 for the heard beat. */
+export const countInNumber = (b: Beat | null) => (b && b.countIn ? 4 - b.beatInBar : 4);
+
+/** m:ss, rounding up so the clock reads 1:00 at the start and 0:00 only at the end. */
+export const clock = (s: number) => {
+  const v = Math.ceil(s);
+  return `${Math.floor(v / 60)}:${String(v % 60).padStart(2, '0')}`;
+};

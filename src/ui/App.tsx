@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'preact/hooks';
 import { engine } from '../audio/engine';
 import { lang, t } from '../i18n';
 import { route } from '../state/router';
-import { setLang } from '../state/store';
+import { setLang, settings } from '../state/store';
 import { isMobile, shortcutsOpen } from '../state/ui';
 import { dispatchKey } from './keys';
 import { MobileHeader, TabBar, TopNav } from './components/Nav';
@@ -26,7 +26,7 @@ export function App() {
   const first = useRef(true);
   const r = route.value;
   useEffect(() => {
-    const h = (e: KeyboardEvent) => dispatchKey(e, globalKey);
+    const h = (e: KeyboardEvent) => dispatchKey(e, globalKey, settings.value.shortcuts);
     window.addEventListener('keydown', h);
     return () => window.removeEventListener('keydown', h);
   }, []);
@@ -35,6 +35,10 @@ export function App() {
     mainRef.current?.focus({ preventScroll: true });
     window.scrollTo(0, 0);
   }, [r]);
+  // Page title per screen (WCAG 2.4.2), in the current language.
+  const titleKey = r === 'mic' ? 'step1' : r === 'chords' ? 'navChords' : r === 'practice' ? 'd1' : r === 'progression' ? 'd2' : r === 'settings' ? 'navSettings' : 'navTune';
+  const title = `${t(titleKey)} · oscillo`;
+  useEffect(() => { document.title = title; }, [title]);
   const mobile = isMobile.value;
   const screen = r === 'mic' ? <MicScreen /> : r === 'chords' ? <ChordsScreen /> : r === 'practice' ? <PracticeScreen /> : r === 'progression' ? <ProgressionScreen /> : r === 'settings' ? <SettingsScreen /> : <TunerScreen />;
   return (

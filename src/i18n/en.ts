@@ -108,6 +108,7 @@ export const en = {
   neckFret: 'string {n} fret {f}, {finger}', neckOpen: 'string {n} open', neckMute: 'string {n} not played', fingerWord: '{name} finger',
   deviceLost: 'Your input device went away, so oscillo switched to the default microphone.',
   changesTip: 'Each clean chord the mic hears counts as a change. Hands on the guitar, no clicking.',
+  shortcutsSwitch: 'Single-key shortcuts', shortcutsSwitchHelp: 'Letter, number and ? keys. Turn off if they clash with your screen reader or voice control.',
 };
 export type Dict = typeof en;
 export type Key = keyof Dict;

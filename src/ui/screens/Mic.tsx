@@ -6,6 +6,7 @@ import { navigate, route } from '../../state/router';
 import { settings } from '../../state/store';
 import { alertMsg, isMobile } from '../../state/ui';
 import { ExternalIcon, MicIcon } from '../components/icons';
+import { levelPct } from '../logic';
 
 /** Mic access flow (boards MicAccess / MobileMicAccess): explain → asking → input check → denied / no mic. */
 type Step = 'intro' | 'asking' | 'ready' | 'denied' | 'noMic' | 'insecure';
@@ -13,8 +14,6 @@ const BROWSERS = ['Chrome', 'Safari (Mac)', 'Firefox', 'iPhone · iPad', 'Androi
 const BKEYS = ['bChrome', 'bSafari', 'bFirefox', 'bIos', 'bAndroid'];
 const fromProblem = (p: MicProblem): Step => (p === 'denied' ? 'denied' : p === 'insecure' ? 'insecure' : 'noMic');
 
-/** Peak level → 0–100 meter (−60 dBFS … 0 dBFS); the top 12 % is the clip zone. */
-export const levelPct = (peak: number) => Math.max(0, Math.min(100, Math.round(((20 * Math.log10(peak + 1e-9) + 60) / 60) * 100)));
 
 export function MicScreen() {
   const [step, setStep] = useState<Step>(() => (engine.running ? 'ready' : engine.problem.value ? fromProblem(engine.problem.value) : 'intro'));

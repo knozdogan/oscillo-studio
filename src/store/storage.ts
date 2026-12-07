@@ -17,6 +17,8 @@ export interface Settings {
   latencyMs: number | null;
   clickSound: boolean;
   bpm: number;
+  /** Single-character shortcuts (WCAG 2.1.4: must be possible to turn off). */
+  shortcuts: boolean;
 }
 
 export interface Session {
@@ -36,7 +38,7 @@ export interface Data {
 
 export const defaults = (): Data => ({
   v: SCHEMA_VERSION,
-  settings: { lang: null, tuning: 0, a4: 440, flipArrow: false, fingerNumbers: false, reduceMotion: false, gAlt: false, deviceId: null, channel: 2, gainDb: 0, sensitivity: 1, latencyMs: null, clickSound: true, bpm: 70 },
+  settings: { lang: null, tuning: 0, a4: 440, flipArrow: false, fingerNumbers: false, reduceMotion: false, gAlt: false, deviceId: null, channel: 2, gainDb: 0, sensitivity: 1, latencyMs: null, clickSound: true, bpm: 70, shortcuts: true },
   bests: {}, chordBest: {}, sessions: [], streak: { last: null, days: 0 }
 });
 
@@ -93,4 +95,10 @@ export function recordSession(d: Data, s: Omit<Session, 'date'>, now = new Date(
 }
 
 export function exportJson(d: Data): string { return JSON.stringify(d, null, 2); }
-export function importJson(text: string): Data { return migrate(JSON.parse(text)); }
+/** Parses an exported progress file. Throws on anything that is not one (never silently resets data). */
+export function importJson(text: string): Data {
+  const raw = JSON.parse(text);
+  const ok = raw && typeof raw === 'object' && typeof raw.v === 'number' && raw.v <= SCHEMA_VERSION && raw.bests && typeof raw.bests === 'object' && Array.isArray(raw.sessions);
+  if (!ok) throw new Error('Not an oscillo progress file');
+  return migrate(raw);
+}

@@ -3,10 +3,9 @@ import { engine } from '../../audio/engine';
 import type { WorkerToMain } from '../../audio/protocol';
 import { chordMessage, playedStrings, rowLook, scoreWord, type RowLook } from '../../controllers/chords';
 import { SbsRun } from '../../controllers/sbs';
-import { CHORDS, chordById, type Chord } from '../../data/chords';
+import { CHORDS, chordById } from '../../data/chords';
 import { STRING_NAMES, TUNINGS } from '../../data/tunings';
 import type { ChordReport } from '../../dsp/chordCheck';
-import { NOTE_NAMES } from '../../dsp/notes';
 import { shadowInfo } from '../../dsp/shadow';
 import { lang, t, type Key } from '../../i18n';
 import { fmtPct } from '../../i18n/format';
@@ -14,6 +13,8 @@ import { navigate, routeArg } from '../../state/router';
 import { data, setData, setSettings, settings } from '../../state/store';
 import { isMobile, politeMsg } from '../../state/ui';
 import { useKeys } from '../keys';
+import { chordNotes } from '../logic';
+import { startMic } from '../mic';
 import { FingerLegend, HandSvg } from '../components/Hand';
 import { ChevronLeft, ChevronRight, MicIcon, StopIcon } from '../components/icons';
 import { BigNeck, LiveNeck, neckDescription } from '../components/Neck';
@@ -22,13 +23,6 @@ import { LiveHeader, MessageBox, Segmented } from '../components/Shared';
 const OPEN_IDS = CHORDS.filter((c) => c.group === 'open').map((c) => c.id);
 const POWER_IDS = CHORDS.filter((c) => c.group === 'power').map((c) => c.id);
 const ALL_IDS = CHORDS.map((c) => c.id);
-
-/** Pitch classes of the played notes, low to high, without repeats ("A · E · A · C · E" → "A · E · C"). */
-export function chordNotes(c: Chord, open: number[]): string {
-  const out: string[] = [];
-  c.fr.forEach((f, s) => { if (f >= 0) { const n = NOTE_NAMES[(open[s] + f) % 12]; if (!out.includes(n)) out.push(n); } });
-  return out.join(' · ');
-}
 
 const strName = (s: number) => STRING_NAMES[s];
 
@@ -43,9 +37,10 @@ export function ChordsScreen() {
   const info = useMemo(() => shadowInfo(chord, open), [id, st.tuning]);
   const played = useMemo(() => playedStrings(chord), [id]);
 
-  const [live, setLive] = useState<ChordReport | null>(null);
-  const [best, setBest] = useState<ChordReport | null>(null);
-  const [onsetT, setOnsetT] = useState<number | null>(null);
+  // Reports arrive ~23×/s; they go into refs and the screen redraws at 10 Hz (spec §17 UI rates).
+  const liveR = useRef<ChordReport | null>(null);
+  const bestR = useRef<ChordReport | null>(null);
+  const onsetR = useRef<number | null>(null);
   const [sbs, setSbs] = useState<SbsRun | null>(null);
   const [, tick] = useState(0);
   const sbsRef = useRef<SbsRun | null>(null);
@@ -56,7 +51,7 @@ export function ChordsScreen() {
 
   // Reset the per-chord state when the chord or tuning changes.
   useEffect(() => {
-    setLive(null); setBest(null); setOnsetT(null); setSbs(null);
+    liveR.current = null; bestR.current = null; onsetR.current = null; setSbs(null);
     configure();
     if (engine.running) engine.setMode('chord');
   }, [id, st.tuning, st.a4]);
@@ -65,9 +60,9 @@ export function ChordsScreen() {
     const off = engine.on((m: WorkerToMain) => {
       if (m.type === 'chord') {
         const r = m.reports[id];
-        if (r) setLive(r);
-        if (m.onsetT !== null) setOnsetT(m.onsetT);
-        if (m.best?.[id]) setBest(m.best[id]);
+        if (r) liveR.current = r;
+        if (m.onsetT !== null && m.onsetT !== onsetR.current) { onsetR.current = m.onsetT; bestR.current = null; }
+        if (m.best?.[id]) bestR.current = m.best[id];
         if (m.final && m.best?.[id]) {
           const score = Math.round(m.best[id].score * 100);
           const prev = data.value.chordBest[id] ?? 0;
@@ -84,7 +79,7 @@ export function ChordsScreen() {
       const run = sbsRef.current;
       if (run && run.tick(engine.now())) armSbs(run.current);
       tick((x) => x + 1);
-    }, 250);
+    }, 100);
     return () => { off(); clearInterval(iv); };
   }, [id]);
 
@@ -100,8 +95,7 @@ export function ChordsScreen() {
   const startListening = async () => {
     configure();
     engine.setMode('chord');
-    const ok = await engine.start();
-    if (!ok) navigate('mic');
+    await startMic();
   };
   const toggleListen = () => {
     if (engine.status.value === 'on' || engine.status.value === 'paused') { engine.stop(); setSbs(null); }
@@ -109,7 +103,7 @@ export function ChordsScreen() {
   };
   const toggleSbs = async () => {
     if (sbs) { setSbs(null); engine.setMode(engine.running ? 'chord' : 'idle'); return; }
-    if (!engine.running) { configure(); const ok = await engine.start(); if (!ok) { navigate('mic'); return; } }
+    if (!engine.running) { configure(); if (!(await startMic())) return; }
     const run = new SbsRun(played, engine.now());
     setSbs(run);
     sbsRef.current = run;
@@ -130,6 +124,7 @@ export function ChordsScreen() {
   });
 
   // ---- derived view state ----
+  const live = liveR.current, best = bestR.current, onsetT = onsetR.current;
   const now = engine.now();
   const sinceOnset = onsetT === null ? null : now - onsetT;
   const report = best ?? live;
@@ -257,7 +252,7 @@ export function ChordsScreen() {
           {scope && <div class="mono" style={{ fontSize: '11px', color: 'var(--text-3)', marginTop: '-6px' }}>{scope}{info.shadowed.length ? <> · <span style={{ color: 'var(--text)' }}>≈</span> {t('lgShadow')}</> : null}</div>}
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
             <div style={{ display: 'flex', alignItems: 'baseline', gap: '6px', minWidth: '88px' }}><span style={{ fontSize: '28px', fontWeight: 600, letterSpacing: '-0.03em' }}>{scoreText}</span><span style={{ fontSize: '12px', color: wordColor }}>{t(word)}</span></div>
-            <button type="button" aria-label={sbs ? t('sbsBack') : t('sbsBtn')} aria-pressed={sbs ? 'true' : 'false'} onClick={() => void toggleSbs()} class="mono btn-ghost"
+            <button type="button" aria-label={`1·6 ${sbs ? t('sbsBack') : t('sbsBtn')}`} aria-pressed={sbs ? 'true' : 'false'} onClick={() => void toggleSbs()} class="mono btn-ghost"
               style={{ flexShrink: 0, width: '44px', height: '44px', borderRadius: '12px', border: `1px solid ${sbs ? 'var(--text)' : 'var(--fret-wire)'}`, fontSize: '11px', fontWeight: 700, lineHeight: 1.1 }}>1·6</button>
             <button type="button" class="btn-primary" onClick={toggleListen} style={{ flex: 1, minHeight: '44px', borderRadius: '12px', fontSize: '14px' }}>{cta}</button>
           </div>

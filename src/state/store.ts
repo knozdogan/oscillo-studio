@@ -18,10 +18,7 @@ export function initStore() {
   started = true;
   lang.value = data.value.settings.lang ?? detectLang();
   effect(() => save(data.value));
-  effect(() => {
-    document.documentElement.lang = lang.value;
-    document.title = 'oscillo';
-  });
+  effect(() => { document.documentElement.lang = lang.value; });
   window.addEventListener('storage', (e) => { if (e.key === STORAGE_KEY) data.value = load(); });
 }
 

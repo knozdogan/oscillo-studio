@@ -69,3 +69,13 @@ describe('number formats', () => {
     expect(fmtPct(0.9)).toBe('90%');
   });
 });
+
+describe('import', () => {
+  it('rejects files that are not oscillo progress files instead of resetting', () => {
+    expect(() => importJson('{}')).toThrow();
+    expect(() => importJson('[1,2]')).toThrow();
+    expect(() => importJson('not json')).toThrow();
+    expect(() => importJson(JSON.stringify({ v: 99, bests: {}, sessions: [] }))).toThrow();
+    expect(importJson(JSON.stringify({ v: 1, bests: { 'A-D': 3 }, sessions: [] })).bests['A-D']).toBe(3);
+  });
+});

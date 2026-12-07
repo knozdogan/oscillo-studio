@@ -5,11 +5,12 @@ import { Metronome } from '../../audio/metronome';
 import type { WorkerToMain } from '../../audio/protocol';
 import { CAL_BPM, CAL_CLICKS, CAL_MAX_MS, CalibrationRun } from '../../controllers/calibration';
 import { lang, t, type Key } from '../../i18n';
-import { navigate, routeArg } from '../../state/router';
+import { routeArg } from '../../state/router';
+import { startMic } from '../mic';
 import { data, setData, setLang, setSettings, settings } from '../../state/store';
 import { defaults, exportJson, importJson, type Settings } from '../../store/storage';
 import { isMobile, politeMsg, shortcutsOpen } from '../../state/ui';
-import { levelPct } from './Mic';
+import { levelPct } from '../logic';
 import { Segmented } from '../components/Shared';
 
 const SECTIONS = ['tuning', 'input', 'timing', 'display', 'data'] as const;
@@ -112,7 +113,7 @@ export function SettingsScreen() {
     if (calRef.current) return;
     const ctx = engine.ensureContext();
     engine.setMode('onset');
-    if (!(await engine.start())) { navigate('mic'); return; }
+    if (!(await startMic())) return;
     engine.setMode('onset');
     const run = new CalibrationRun();
     const metro = new Metronome(ctx, { bpm: CAL_BPM, click: true, mobile });
@@ -144,7 +145,6 @@ export function SettingsScreen() {
     if (!f) return;
     try {
       const d = importJson(await f.text());
-      if (!d || typeof d !== 'object' || !('bests' in d)) throw new Error('bad');
       setData(() => d);
       setImportMsg({ ok: true });
       politeMsg.value = t('importOk');
@@ -260,6 +260,7 @@ export function SettingsScreen() {
       <Row label={t('language')} help={t('langHelp')}>
         <Segmented label={t('language')} value={lang.value} onChange={(v) => setLang(v as 'en' | 'tr')} options={[{ value: 'en', label: 'English' }, { value: 'tr', label: 'Türkçe' }]} />
       </Row>
+      <Row label={t('shortcutsSwitch')} help={t('shortcutsSwitchHelp')}><Switch on={st.shortcuts} label={t('shortcutsSwitch')} onChange={(v) => set({ shortcuts: v })} /></Row>
       <Row label={t('keys')} help={t('keysHelp')}>
         <button type="button" class="btn-secondary" aria-label={t('keys')} onClick={() => { shortcutsOpen.value = true; }} style={{ ...btn(), minWidth: '44px', fontFamily: 'var(--font-mono)' }}>?</button>
       </Row>

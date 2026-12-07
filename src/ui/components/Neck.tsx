@@ -84,7 +84,7 @@ export function BigNeck({ chord, fi, nums, mobile }: { chord: Chord; fi: number[
 }
 
 /** Small static neck for NOW / NEXT cards. */
-export function MiniNeck({ chord, mobile }: { chord: Chord; mobile: boolean }) {
+export function MiniNeck({ chord, mobile, dim = false }: { chord: Chord; mobile: boolean; dim?: boolean }) {
   const rowH = mobile ? 24 : 30, labelW = mobile ? 26 : 28, dot = mobile ? 20 : 22, mark = mobile ? 16 : 18;
   return (
     <div style={{ display: 'flex', flexDirection: 'column' }}>
@@ -93,7 +93,7 @@ export function MiniNeck({ chord, mobile }: { chord: Chord; mobile: boolean }) {
         return (
           <div key={s} style={{ display: 'flex', alignItems: 'center', height: rowH + 'px', gap: mobile ? '6px' : '8px' }}>
             <span class="mono" aria-hidden="true" style={{ width: labelW + 'px', fontSize: mobile ? '11px' : '12px', color: 'var(--text-3)' }}>{6 - s} {STRING_NAMES[s]}</span>
-            <div style={{ flex: 1, height: '100%', position: 'relative', display: 'flex', background: 'var(--wood)', borderRadius: radius(k, 8) }}>
+            <div style={{ flex: 1, height: '100%', position: 'relative', display: 'flex', background: 'var(--wood)', borderRadius: radius(k, 8), opacity: dim ? 0.7 : 1 }}>
               <div aria-hidden="true" style={{ position: 'absolute', left: 0, right: 0, top: '50%', height: TH_MINI[s] + 'px', marginTop: -TH_MINI[s] / 2 + 'px', background: f < 0 ? 'var(--string-muted)' : 'var(--string-played)' }} />
               {[0, 1, 2, 3, 4].map((n) => (
                 <div key={n} style={{ flex: n === 0 ? '0 0 26px' : '1', borderRight: n === 0 ? '5px solid var(--nut)' : '2px solid var(--fret-wire)', position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>

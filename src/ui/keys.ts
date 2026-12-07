@@ -17,8 +17,12 @@ export function spaceOnControl(e: KeyboardEvent): boolean {
   return !!el && (e.key === ' ' || e.code === 'Space') && (el.tagName === 'BUTTON' || el.tagName === 'A' || el.getAttribute('role') === 'button' || el.getAttribute('role') === 'radio' || el.getAttribute('role') === 'switch' || el.getAttribute('role') === 'tab');
 }
 
-export function dispatchKey(e: KeyboardEvent, global: Handler) {
+/** A printable single character other than Space (WCAG 2.1.4 "character key shortcut"). */
+export const isCharacterKey = (e: KeyboardEvent) => e.key.length === 1 && e.key !== ' ';
+
+export function dispatchKey(e: KeyboardEvent, global: Handler, singleKeys = true) {
   if (e.ctrlKey || e.metaKey || e.altKey || isTyping(e) || spaceOnControl(e) || e.defaultPrevented) return;
+  if (!singleKeys && isCharacterKey(e)) return;
   for (let i = stack.length - 1; i >= 0; i--) if (stack[i].current(e)) { e.preventDefault(); return; }
   if (global(e)) e.preventDefault();
 }

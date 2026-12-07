@@ -8,11 +8,11 @@ import { chordById, PROGRESSIONS } from '../../data/chords';
 import { TUNINGS } from '../../data/tunings';
 import type { ChordReport } from '../../dsp/chordCheck';
 import { lang, t, type Key } from '../../i18n';
-import { navigate } from '../../state/router';
 import { data, setData, setSettings, settings } from '../../state/store';
 import { recordSession } from '../../store/storage';
 import { isMobile, politeMsg } from '../../state/ui';
 import { useKeys } from '../keys';
+import { startMic } from '../mic';
 import { beatAt, countInNumber, DrillsAside, DrillTabs } from '../components/Drills';
 import { PauseIcon, PlayIcon } from '../components/icons';
 import { LiveNeck, MiniNeck, NextDots } from '../components/Neck';
@@ -33,7 +33,7 @@ export function ProgressionScreen() {
   const latency = st.latencyMs ?? 0;
   const drill = useMemo(() => new ProgressionDrill(prog.chords, latency), [idx]);
   const [phase, setPhase] = useState<Phase>('idle');
-  const [report, setReport] = useState<Record<string, ChordReport>>({});
+  const reportR = useRef<Record<string, ChordReport>>({});
   const [, rerender] = useState(0);
   const metro = useRef<Metronome | null>(null);
   const beats = useRef<Beat[]>([]);
@@ -59,7 +59,7 @@ export function ProgressionScreen() {
     const off = engine.on((m: WorkerToMain) => {
       const d = drillRef.current;
       if (m.type === 'onset') d.onOnset(m.t);
-      else if (m.type === 'chord') { setReport(m.reports); d.onReports(m.t, m.reports); }
+      else if (m.type === 'chord') { reportR.current = m.reports; d.onReports(m.t, m.reports); }
     });
     const iv = setInterval(() => {
       const judged = drillRef.current.tick(engine.now());
@@ -77,7 +77,7 @@ export function ProgressionScreen() {
     const ctx = engine.ensureContext();
     engine.send({ type: 'chord', targets, open, a4: st.a4 });
     engine.setMode('chord');
-    if (!(await engine.start())) { navigate('mic'); return; }
+    if (!(await startMic())) return;
     beats.current = [];
     const m = new Metronome(ctx, { bpm: st.bpm, click: st.clickSound, mobile });
     m.onBeat((b) => {
@@ -97,13 +97,15 @@ export function ProgressionScreen() {
     if (k === idx) return;
     stopAudio();
     record(drill, idx);
+    if (engine.active) { engine.setMode('idle'); engine.stop(); }
     setPhase('idle');
-    setReport({});
+    reportR.current = {};
     setIdx(k);
   };
 
   useKeys((e) => {
     if (e.key === ' ' || e.code === 'Space') { toggle(); return true; }
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { pick((idx + (e.key === 'ArrowRight' ? 1 : -1) + PROGRESSIONS.length) % PROGRESSIONS.length); return true; }
     if (e.key === 'ArrowUp') { setBpm(st.bpm + (e.shiftKey ? 1 : 5)); return true; }
     if (e.key === 'ArrowDown') { setBpm(st.bpm - (e.shiftKey ? 1 : 5)); return true; }
     return false;
@@ -131,7 +133,7 @@ export function ProgressionScreen() {
   const tipLine = t(stats.tip.key, { chord: stats.tip.chord });
   const listening = engine.status.value === 'on' && phase === 'running';
   const nowC = chordById(nowName), nextC = chordById(nextName);
-  const live = report[nowName];
+  const live = reportR.current[nowName];
   const looks = nowC.fr.map((f, s) => {
     const l = rowLook(listening ? live?.strings.find((x) => x.string === s)?.state : undefined, f >= 0);
     return l === 'ring' || l === 'likely' ? 'ring' : l === 'skip' || l === 'extra' ? 'skip' : 'wait';
@@ -267,12 +269,12 @@ export function ProgressionScreen() {
             </div>
             <MiniNeck chord={nowC} mobile={false} />
           </div>
-          <div style={{ borderRadius: '18px', padding: '14px', border: '2px solid var(--surface-sel)', opacity: 0.75, display: 'flex', flexDirection: 'column', gap: '10px' }}>
+          <div style={{ borderRadius: '18px', padding: '14px', border: '2px solid var(--surface-sel)', display: 'flex', flexDirection: 'column', gap: '10px' }}>
             <div style={{ display: 'flex', alignItems: 'baseline', gap: '10px' }}>
               <span style={{ fontSize: '12px', fontWeight: 600, letterSpacing: '0.06em', color: 'var(--text-3)' }}>{t('next')}</span>
               <span style={{ fontSize: '28px', fontWeight: 600, letterSpacing: '-0.03em', lineHeight: 1 }}>{nextC.id}</span>
             </div>
-            <MiniNeck chord={nextC} mobile={false} />
+            <MiniNeck chord={nextC} mobile={false} dim />
           </div>
         </div>
       </section>

@@ -1,5 +1,4 @@
 import type { ComponentChildren } from 'preact';
-import type { Beat } from '../../audio/metronome';
 import { t } from '../../i18n';
 
 /** Left "Drills" list on the desktop Practice / Progression boards. */
@@ -41,16 +40,4 @@ export function DrillTabs({ active }: { active: 'changes' | 'progression' }) {
   );
 }
 
-/** The beat the listener hears at `heard` (last scheduled beat at or before it). */
-export function beatAt(beats: Beat[], heard: number): Beat | null {
-  for (let i = beats.length - 1; i >= 0; i--) if (beats[i].time <= heard) return beats[i];
-  return null;
-}
-
-/** Count-in number 4-3-2-1 for the heard beat. */
-export const countInNumber = (b: Beat | null) => (b && b.countIn ? 4 - b.beatInBar : 4);
-
-export const clock = (s: number) => {
-  const v = Math.ceil(s);
-  return `${Math.floor(v / 60)}:${String(v % 60).padStart(2, '0')}`;
-};
+export { beatAt, clock, countInNumber } from '../logic';

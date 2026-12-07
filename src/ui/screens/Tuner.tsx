@@ -4,7 +4,8 @@ import type { WorkerToMain } from '../../audio/protocol';
 import { playRefTone } from '../../audio/refTone';
 import { Announcer, instruction, TunerProgress, tunerStatus } from '../../controllers/tuner';
 import { TUNINGS } from '../../data/tunings';
-import { midiToFreq, NOTE_NAMES } from '../../dsp/notes';
+import { midiToFreq } from '../../dsp/notes';
+import { noteOf } from '../logic';
 import type { TunerReading } from '../../dsp/tuner';
 import { t, upper } from '../../i18n';
 import { fmtFixed } from '../../i18n/format';
@@ -12,16 +13,11 @@ import { navigate } from '../../state/router';
 import { loadTuned, saveTuned, setSettings, settings } from '../../state/store';
 import { isMobile, politeMsg, reduceMotion } from '../../state/ui';
 import { useKeys } from '../keys';
+import { startMic } from '../mic';
 import { Headstock } from '../components/Headstock';
 import { ArrowRight, FlipIcon, RefreshIcon } from '../components/icons';
 import { CentsRuler, PitchTrail } from '../components/Ruler';
 
-const FLATS: Record<string, string> = { 'C#': 'D♭', 'D#': 'E♭', 'F#': 'G♭', 'G#': 'A♭', 'A#': 'B♭' };
-/** Note name for a MIDI number; the ½-step-down tuning reads in flats like the Settings board. */
-export function noteOf(midi: number, flats: boolean) {
-  const n = NOTE_NAMES[((midi % 12) + 12) % 12];
-  return { name: flats ? FLATS[n] ?? n : n, octave: Math.floor(midi / 12) - 1 };
-}
 const TRAIL_POINTS = 41;
 
 export function TunerScreen() {
@@ -53,8 +49,7 @@ export function TunerScreen() {
 
   const listen = async () => {
     engine.setMode('tuner');
-    const ok = await engine.start();
-    if (!ok) navigate('mic');
+    await startMic();
   };
 
   // Mount: configure the worker, start listening if the browser already allows the mic.
@@ -170,11 +165,11 @@ export function TunerScreen() {
     </div>
   );
   const chip = (c: (typeof chips)[number]) => (
-    <button key={c.i} type="button" aria-pressed={c.locked ? 'true' : 'false'} aria-label={`${t('string')} ${6 - c.i} · ${c.label}${c.done ? ' · ' + t('tuned') : ''}`} onClick={() => pick(c.i)}
+    <button key={c.i} type="button" aria-pressed={c.locked ? 'true' : 'false'} onClick={() => pick(c.i)}
       style={{ flex: mobile ? undefined : 1, minHeight: mobile ? '56px' : '64px', borderRadius: mobile ? '12px' : '14px', border: `2px solid ${c.on ? 'var(--text)' : c.done ? 'var(--ok-border)' : 'transparent'}`, background: c.on ? 'var(--surface-sel)' : 'var(--surface-2)', color: 'var(--text)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: mobile ? '1px' : '2px', padding: 0 }}>
       <span style={{ fontSize: mobile ? '18px' : '20px', fontWeight: 600 }}>{c.label}</span>
       <span style={{ fontSize: mobile ? '11px' : '12px', color: c.done ? 'var(--ok)' : 'var(--text-3)' }}>
-        {mobile ? (c.done ? '✓' : c.on && running ? '…' : String(6 - c.i)) : c.done ? '✓ ' + t('tuned') : c.on && running ? t('listen') + '…' : t('string') + ' ' + (6 - c.i)}
+        {mobile ? (c.done ? <>✓<span class="sr-only"> {t('tuned')}</span></> : c.on && running ? '…' : String(6 - c.i)) : c.done ? '✓ ' + t('tuned') : c.on && running ? t('listen') + '…' : t('string') + ' ' + (6 - c.i)}
       </span>
     </button>
   );
@@ -244,6 +239,7 @@ export function TunerScreen() {
             <span class="mono" style={{ fontSize: '11px', fontWeight: 500, opacity: 0.7 }}>{doneCount}/6 {t('tuned')}</span>
           </a>
         </div>
+        <div class="mono" style={{ fontSize: '12px', color: 'var(--text-3)', textAlign: 'center', marginTop: '-4px' }}>{t('tunerKeys')}</div>
       </section>
     </div>
   );

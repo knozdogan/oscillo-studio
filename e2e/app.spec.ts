@@ -79,3 +79,26 @@ test('production worklet chunk is served same-origin as JavaScript', async ({ re
   expect(res.headers()['content-type']).toMatch(/javascript/);
   expect(await res.text()).toContain('registerProcessor');
 });
+
+test('no WCAG 2.2 A/AA violations on any screen', async ({ page }) => {
+  const { default: AxeBuilder } = await import('@axe-core/playwright');
+  for (const r of ROUTES) {
+    await page.goto(`./#/${r}`);
+    await page.waitForTimeout(400);
+    const res = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
+    const found = res.violations.map((v) => `${r}: ${v.id} (${v.nodes.length}) ${v.nodes[0]?.target.join(' ')}`);
+    expect(found).toEqual([]);
+  }
+});
+
+test('no long main-thread tasks during an active tuner session', async ({ page }) => {
+  await page.goto('./#/tune');
+  await expect(page.getByText(/String 5 · A2/).first()).toBeVisible({ timeout: 15_000 });
+  const longest = await page.evaluate(() => new Promise<number>((resolve) => {
+    let max = 0;
+    const po = new PerformanceObserver((list) => { for (const e of list.getEntries()) max = Math.max(max, e.duration); });
+    po.observe({ type: 'longtask' });
+    setTimeout(() => { po.disconnect(); resolve(max); }, 3000);
+  }));
+  expect(longest).toBeLessThanOrEqual(50);
+});

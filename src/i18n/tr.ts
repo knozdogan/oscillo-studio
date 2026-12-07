@@ -103,4 +103,5 @@ export const tr: Dict = {
   neckFret: '{n}. tel {f}. perde, {finger}', neckOpen: '{n}. tel açık', neckMute: '{n}. tel çalınmaz', fingerWord: '{name} parmak',
   deviceLost: 'Giriş cihazın kayboldu, oscillo varsayılan mikrofona geçti.',
   changesTip: 'Mikrofonun duyduğu her temiz akor bir geçiş sayılır. Ellerin gitarda kalsın, tıklamaya gerek yok.',
+  shortcutsSwitch: 'Tek tuşlu kısayollar', shortcutsSwitchHelp: 'Harf, rakam ve ? tuşları. Ekran okuyucun ya da sesli kontrolle çakışırsa kapat.',
 };
