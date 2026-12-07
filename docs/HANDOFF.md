@@ -114,7 +114,7 @@ npm run e2e
 **Setup notes that still hold:**
 - The worklet is loaded with `?worker&url`.
 - There is no SharedArrayBuffer (Pages can't set COOP/COEP).
-- The meta CSP allows the same origin only (`style-src 'self'`, no inline styles).
+- The meta CSP allows the same origin only (`style-src 'self'`, no inline styles). It is injected into the production build by `vite.config.ts`, not written in `index.html`.
 - `gh` is not installed.
 
 ## Open items that need a human

@@ -15,16 +15,18 @@ Branch `feat/app-v1` (local only: not pushed, no remote, not merged). Last updat
 | Check | Result |
 |---|---|
 | `npm run typecheck` (tsgo; includes `e2e/` and configs) | clean |
-| `npm test` (Vitest) | **143 passed**, 6 files (103 at the start of this branch) |
+| `npm test` (Vitest) | **150 passed**, 6 files (103 at the start of this branch) |
 | `npm run build` | ok, ~130 ms. 16 precache entries |
-| `npm run budgets` (spec §17) | initial JS **44.2 kB** brotli (≤ 60) · worklet **0.5 kB** (≤ 15) · worker **7.1 kB** (≤ 40) · worklet and worker precached · 4 self-hosted variable woff2 (Latin + Latin Ext) |
-| `npm run e2e` (Chromium headless shell 1255, desktop 1280×800 and phone 390×844) | **18 passed** (9 tests × 2 viewports) |
+| `npm run budgets` (spec §17) | initial JS **44.8 kB** brotli (≤ 60) · worklet **0.5 kB** (≤ 15) · worker **7.1 kB** (≤ 40) · worklet and worker precached · 4 self-hosted variable woff2 (Latin + Latin Ext) |
+| `npm run e2e` (Chromium headless shell 1255, desktop 1280×800 and phone 390×844) | **22 passed** (11 tests × 2 viewports) |
 
 The E2E suite (`e2e/app.spec.ts`) checks:
 - every route renders with no console errors;
 - the EN/TR switch translates the UI, persists over a reload, and `L` toggles it;
 - no request leaves the origin;
 - with a fake-mic WAV of a synthetic A2 (`scripts/make-fixture.mjs`, Chromium `--use-file-for-fake-audio-capture`), the tuner shows "String 5 · A2" (110.00 Hz). Only the worklet → worker path produces PCM, so this proves the production worklet runs;
+- the tuner still listens (and stays on the tuner) when `permissions.query` cannot report the mic;
+- the built page carries the strict CSP;
 - the production worklet chunk is served same-origin as JavaScript;
 - the mic flow reaches the input check;
 - `?` opens the shortcuts dialog and Escape closes it;
@@ -137,8 +139,24 @@ Playwright cannot observe worklet fetches (`page.on('response')` and Resource Ti
 8. **Tablet (768–1023 px):** desktop nav with stacked panels. This is an approximation; no tablet board exists.
 9. **The "Timing" tile shows "—"** until a bar with a strum has been judged. Before, it said "On the beat" when every bar was missed.
 10. **Strict CSP:** `style-src 'self'` with no `'unsafe-inline'`. All runtime styles go through the CSSOM.
+    - The meta CSP is added to `dist/index.html` by a build-only plugin in `vite.config.ts` (the dev server injects inline `<style>`, which the policy would block).
     - A meta CSP can't set `frame-ancestors`, and GitHub Pages can't send headers, so clickjacking protection is not possible on Pages.
 11. **Licence notices** ship as `third-party-licenses.txt`. No UI links to it, because no board has a slot for it.
+
+## Code review fixes (2026-12-07)
+
+A review after release prep found ten correctness bugs; each is fixed at its root.
+
+1. **Start re-entry** (Practice, Progression, Settings calibration): `StartGuard` (`src/ui/logic.ts`) ignores a second start while the mic is opening; any existing metronome or run is stopped first; nothing is built after unmount. Test: `tests/ui_logic.test.ts`.
+2. **Space on the hidden-tab banner** now resumes before screen handlers run (`dispatchKey(…, first)`, `resumeKey` in `App.tsx`). Test: `tests/ui_logic.test.ts`.
+3. **Sensitivity** is sent only when it changes, and `Analyzer.configure` keeps the onset detector for the same level (BPM changes no longer reset onsets). Test: `tests/audio.test.ts`.
+4. **CSP** moved from `index.html` to a build-only plugin; `npm run dev` works, and `dist/index.html` has the identical policy. Test: E2E.
+5. **Unplugged device:** the Settings device stays preferred; the engine falls back once and switches back only when it reappears (`deviceAction`, `src/audio/input.ts`). Test: `tests/audio.test.ts`.
+6. **Channel select:** constraints ask for `channelCount: { ideal: 2 }`; a mono mic is upmixed to L = R. Test: `tests/audio.test.ts`.
+7. **Count-in end** comes from the metronome grid (`BeatScheduler.countInEnd`), so the drill no longer starts ~120 ms early on desktop. Test: `tests/metronome.test.ts`.
+8. **Reference tone end** no longer sets the engine mode after the Tuner unmounts or after a newer tone started. No automated test (needs real audio output timing); checked by reading.
+9. **Permission 'unknown'** on the Tuner tries to listen instead of redirecting to `#/mic`. Test: E2E.
+10. **Chords string-by-string** reads tuning and A4 through a ref (no stale closure). No automated test (component closure); checked by reading.
 
 ## Known gaps and limitations
 
