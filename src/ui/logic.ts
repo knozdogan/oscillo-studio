@@ -1,6 +1,7 @@
 import type { Beat } from '../audio/metronome';
 import type { Chord } from '../data/chords';
 import { NOTE_NAMES } from '../dsp/notes';
+import type { Key } from '../i18n';
 
 /** Small pure helpers used by the screens (unit-tested in tests/ui_logic.test.ts). */
 
@@ -50,3 +51,15 @@ export const clock = (s: number) => {
   const v = Math.ceil(s);
   return `${Math.floor(v / 60)}:${String(v % 60).padStart(2, '0')}`;
 };
+
+/** Changes drill result: `prev` is the best before this run (undefined on the first run of a pair). */
+export type Summary = { count: number; prev: number | undefined; newBest: boolean };
+
+/**
+ * Summary card copy. "New best" only when the run beat the saved best; a first run of 0 is saved as
+ * the best but reads "Time's up · Best stays at 0".
+ */
+export function summaryCopy(s: Summary): { title: Key; body: Key; vars?: Record<string, number> } {
+  if (s.newBest) return s.prev === undefined ? { title: 'newBest', body: 'firstBest' } : { title: 'newBest', body: 'newBestBody', vars: { n: s.count - s.prev } };
+  return { title: 'timeUp', body: 'noBest', vars: { n: s.prev ?? s.count } };
+}

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Beat } from '../src/audio/metronome';
 import { chordById } from '../src/data/chords';
 import { STANDARD, TUNINGS } from '../src/data/tunings';
-import { beatAt, chordNotes, clock, countInNumber, levelPct, noteOf, StartGuard } from '../src/ui/logic';
+import { beatAt, chordNotes, clock, countInNumber, levelPct, noteOf, StartGuard, summaryCopy } from '../src/ui/logic';
 import { dispatchKey, isCharacterKey, pushKeys } from '../src/ui/keys';
 
 const beat = (time: number, beatInBar: number, countIn: boolean): Beat => ({ index: 0, beatInBar, bar: countIn ? -1 : 0, time, bpm: 60, countIn });
@@ -105,5 +105,15 @@ describe('StartGuard', () => {
     const g = new StartGuard();
     await expect(g.run(async () => { throw new Error('x'); })).rejects.toThrow('x');
     expect(g.pending).toBe(false);
+  });
+});
+
+describe('changes summary copy', () => {
+  it('says "New best" only for a run that beat the saved best', () => {
+    expect(summaryCopy({ count: 7, prev: undefined, newBest: true })).toEqual({ title: 'newBest', body: 'firstBest' });
+    expect(summaryCopy({ count: 9, prev: 7, newBest: true })).toEqual({ title: 'newBest', body: 'newBestBody', vars: { n: 2 } });
+    expect(summaryCopy({ count: 5, prev: 7, newBest: false })).toEqual({ title: 'timeUp', body: 'noBest', vars: { n: 7 } });
+    // A first run with 0 clean changes is saved, but is not a "New best".
+    expect(summaryCopy({ count: 0, prev: undefined, newBest: false })).toEqual({ title: 'timeUp', body: 'noBest', vars: { n: 0 } });
   });
 });

@@ -14,14 +14,13 @@ import { isMobile, politeMsg } from '../../state/ui';
 import { useKeys } from '../keys';
 import { startMic } from '../mic';
 import { beatAt, clock, countInNumber, DrillsAside, DrillTabs } from '../components/Drills';
-import { StartGuard } from '../logic';
+import { StartGuard, summaryCopy, type Summary } from '../logic';
 import { CheckIcon, PauseIcon, PlayIcon } from '../components/icons';
 import { LiveNeck, MiniNeck, NextDots } from '../components/Neck';
 import { CountIn, LiveHeader, MetronomeBox } from '../components/Shared';
 
 export const pairKey = (p: [string, string]) => `${p[0]}-${p[1]}`;
 const pairLabel = (p: [string, string]) => `${p[0]} ↔ ${p[1]}`;
-type Summary = { count: number; prev: number | undefined; newBest: boolean };
 
 export function PracticeScreen() {
   const mobile = isMobile.value;
@@ -135,8 +134,9 @@ export function PracticeScreen() {
   const mx = Math.max(1, ...sessions.map((x) => x.count));
   const streak = currentStreak(data.value);
   const streakText = streak === 0 ? t('streakStart') : streak === 1 ? t('oneDay') : t('days', { n: streak });
-  const sumTitle = summary && (summary.newBest || summary.prev === undefined) ? t('newBest') : t('timeUp');
-  const sumBody = !summary ? '' : summary.prev === undefined ? t('firstBest') : summary.newBest ? t('newBestBody', { n: summary.count - summary.prev }) : t('noBest', { n: summary.prev });
+  const copy = summary ? summaryCopy(summary) : null;
+  const sumTitle = copy ? t(copy.title) : t('timeUp');
+  const sumBody = copy ? t(copy.body, copy.vars) : '';
   const nextPair = () => { setPairIdx((pairIdx + 1) % PAIRS.length); };
 
   const summaryCard = done && (
