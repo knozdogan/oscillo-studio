@@ -19,7 +19,11 @@ export interface Settings {
   bpm: number;
 }
 
-export interface Session { date: string; drill: 'changes' | 'progression'; key: string; count: number }
+export interface Session {
+  date: string; drill: 'changes' | 'progression'; key: string; count: number;
+  /** Progression only: judged bars, median offset (ms) and tempo. */
+  judged?: number; medianOffsetMs?: number; bpm?: number;
+}
 
 export interface Data {
   v: number;
@@ -62,14 +66,25 @@ export function save(d: Data, kv: KV | undefined = globalThis.localStorage) {
   try { kv?.setItem(STORAGE_KEY, JSON.stringify(d)); } catch { /* quota or private mode: keep in memory */ }
 }
 
-export const today = (now = new Date()) => now.toISOString().slice(0, 10);
+/** Local calendar day YYYY-MM-DD (spec §13: a late-night session counts on the user's own day). */
+export const today = (now = new Date()) => {
+  const p = (n: number) => String(n).padStart(2, '0');
+  return `${now.getFullYear()}-${p(now.getMonth() + 1)}-${p(now.getDate())}`;
+};
+
+/** Streak shown today: kept if the last session was today or yesterday, else 0. */
+export function currentStreak(d: Data, now = new Date()): number {
+  const y = new Date(now); y.setDate(y.getDate() - 1);
+  return d.streak.last === today(now) || d.streak.last === today(y) ? d.streak.days : 0;
+}
 
 /** Record a finished session; updates streak and returns whether it is a new best. */
 export function recordSession(d: Data, s: Omit<Session, 'date'>, now = new Date()): { data: Data; newBest: boolean } {
   const date = today(now);
   const prevBest = d.bests[s.key] ?? 0;
   const newBest = s.count > prevBest;
-  const yesterday = today(new Date(now.getTime() - 86400000));
+  const y = new Date(now); y.setDate(y.getDate() - 1);
+  const yesterday = today(y);
   const streak = d.streak.last === date ? d.streak : { last: date, days: d.streak.last === yesterday ? d.streak.days + 1 : 1 };
   return {
     newBest,

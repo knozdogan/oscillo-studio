@@ -95,5 +95,12 @@ export const tr: Dict = {
   shortcutsTitle: 'Klavye kısayolları', close: 'Kapat',
   kSpace: 'Dinlemeyi başlat/durdur, çalışmayı başlat/duraklat', kArrows: 'Önceki / sonraki akor', kS: 'Tel tel kontrol et', kUpDown: 'Tempo ±5 BPM (Shift: ±1)',
   kNum: 'Akortta tel seç', kF: 'Çevirme okunu ters çevir', kL: 'Dili değiştir', kQ: 'Bu listeyi göster', kEsc: 'Kapat',
-  lowStrings: 'Bu mikrofonda kalın teller zayıf, bu yüzden üst seslerinden kontrol ediliyor.'
+  lowStrings: 'Bu mikrofonda kalın teller zayıf, bu yüzden üst seslerinden kontrol ediliyor.',
+  // Added in v1 build
+  start60: '60 saniye başlat', nut: 'eşik', liveShort: 'Canlı',
+  annIn: '{n}. tel, {note}, akortlu', annSharp: '{n}. tel, {note}, {c} sent tiz', annFlat: '{n}. tel, {note}, {c} sent pes',
+  rowAria: '{n}. tel: {state}', lgSilent: 'çalmamalı',
+  neckFret: '{n}. tel {f}. perde, {finger}', neckOpen: '{n}. tel açık', neckMute: '{n}. tel çalınmaz', fingerWord: '{name} parmak',
+  deviceLost: 'Giriş cihazın kayboldu, oscillo varsayılan mikrofona geçti.',
+  changesTip: 'Mikrofonun duyduğu her temiz akor bir geçiş sayılır. Ellerin gitarda kalsın, tıklamaya gerek yok.',
 };

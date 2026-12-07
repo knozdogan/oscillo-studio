@@ -45,3 +45,27 @@ describe('storage', () => {
     expect(importJson(exportJson(r.data))).toEqual(r.data);
   });
 });
+
+describe('streak days are local calendar days', () => {
+  it('counts a late-night session on the local day and across DST', () => {
+    let d = defaults();
+    d = recordSession(d, { drill: 'changes', key: 'A-D', count: 3 }, new Date(2026, 2, 28, 23, 30)).data;
+    d = recordSession(d, { drill: 'changes', key: 'A-D', count: 4 }, new Date(2026, 2, 29, 0, 30)).data;
+    expect(d.streak.days).toBe(2);
+    d = recordSession(d, { drill: 'changes', key: 'A-D', count: 4 }, new Date(2026, 2, 30, 21, 0)).data;
+    expect(d.streak.days).toBe(3);
+  });
+});
+
+describe('number formats', () => {
+  it('uses the Turkish decimal comma and percent position', async () => {
+    const { lang } = await import('../src/i18n');
+    const { fmtFixed, fmtPct } = await import('../src/i18n/format');
+    lang.value = 'tr';
+    expect(fmtFixed(146.83, 2)).toBe('146,83');
+    expect(fmtPct(0.9)).toBe('%90');
+    lang.value = 'en';
+    expect(fmtFixed(146.83, 2)).toBe('146.83');
+    expect(fmtPct(0.9)).toBe('90%');
+  });
+});

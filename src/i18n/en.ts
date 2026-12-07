@@ -100,7 +100,14 @@ export const en = {
   shortcutsTitle: 'Keyboard shortcuts', close: 'Close',
   kSpace: 'Start / stop listening, start / pause a drill', kArrows: 'Previous / next chord', kS: 'Check string by string', kUpDown: 'Tempo ±5 BPM (Shift: ±1)',
   kNum: 'Pick a string on the tuner', kF: 'Flip the turn arrow', kL: 'Switch language', kQ: 'Show this list', kEsc: 'Close',
-  lowStrings: 'Low strings are faint on this mic, so they are checked by their overtones.'
+  lowStrings: 'Low strings are faint on this mic, so they are checked by their overtones.',
+  // Added in v1 build
+  start60: 'Start 60 seconds', nut: 'nut', liveShort: 'Live',
+  annIn: 'String {n}, {note}, in tune', annSharp: 'String {n}, {note}, {c} cents too high', annFlat: 'String {n}, {note}, {c} cents too low',
+  rowAria: 'String {n}: {state}', lgSilent: 'should stay silent',
+  neckFret: 'string {n} fret {f}, {finger}', neckOpen: 'string {n} open', neckMute: 'string {n} not played', fingerWord: '{name} finger',
+  deviceLost: 'Your input device went away, so oscillo switched to the default microphone.',
+  changesTip: 'Each clean chord the mic hears counts as a change. Hands on the guitar, no clicking.',
 };
 export type Dict = typeof en;
 export type Key = keyof Dict;
