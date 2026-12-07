@@ -88,15 +88,17 @@ export function SettingsScreen() {
   // Live input meter: only when the browser already allows the mic (never prompts from Settings).
   useEffect(() => {
     if (!showInput) return;
-    let started = false, cancelled = false;
-    void engine.permission().then(async (p) => {
+    // `mine`: this effect's start ticket. Leaving stops the session only if no other screen (the
+    // Tuner joining a start still in flight, a calibration run) has started on it since.
+    let mine: number | null = null, cancelled = false;
+    void engine.permission().then((p) => {
       if (cancelled || p !== 'granted' || engine.active) return;
       engine.setMode('idle');
-      started = await engine.start();
-      if (cancelled && started) engine.stop();
+      void engine.start();
+      mine = engine.claim;
     });
     void engine.refreshDevices();
-    return () => { cancelled = true; if (started && !calRef.current) engine.stop(); };
+    return () => { cancelled = true; if (mine !== null && !calRef.current) engine.release(mine); };
   }, [showInput]);
 
   // Stop a running calibration when leaving.

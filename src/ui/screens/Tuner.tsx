@@ -66,6 +66,8 @@ export function TunerScreen() {
     engine.setMode('tuner');
     let cancelled = false;
     void (async () => {
+      // A start still in flight (another screen's): join it, so this screen owns the session and listens.
+      if (engine.status.value === 'starting') { await listen(); return; }
       if (engine.active) return;
       const p = await engine.permission();
       if (cancelled) return;

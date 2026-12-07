@@ -48,11 +48,29 @@ export class Engine {
   private devTimer: ReturnType<typeof setTimeout> | null = null;
   private wired = false;
   private pending: Promise<boolean> | null = null;
+  /** A start superseded by restart() resolves with its replacement's result (keyed by the superseded gen). */
+  private successor = new Map<number, Promise<boolean>>();
+  /** A device restart asked for while paused (hidden tab); done by resume() so the pause holds. */
+  private restartOnResume = false;
+  /** Bumped by every public start() call; see claim / release. */
+  private claims = 0;
+  /** Bumped by releaseWakeLock(): a wake-lock request that resolves after it is dropped. */
+  private wakeSeq = 0;
+  /** wakeSeq of the wake-lock request in flight, if any. */
+  private wakeAsk: number | null = null;
 
   on(fn: (m: WorkerToMain) => void) { this.listeners.add(fn); return () => { this.listeners.delete(fn); }; }
 
   get running() { return this.status.value === 'on'; }
   get active() { return this.status.value !== 'off'; }
+  /**
+   * Ownership ticket of the most recent start() call. A caller that read it right after its own
+   * start() still owns the session if no later start() joined or replaced it.
+   */
+  get claim() { return this.claims; }
+
+  /** Stops the session only if `claim` is still the latest start() (nobody else is using it). */
+  release(claim: number) { if (claim === this.claims) this.stop(); }
 
   /** Create or resume the AudioContext. Call synchronously inside a user gesture (spec §3.3). */
   ensureContext(): AudioContext {
@@ -90,6 +108,11 @@ export class Engine {
    * possible: the AudioContext is created/resumed synchronously before the first await.
    */
   start(): Promise<boolean> {
+    this.claims++;
+    return this.begin();
+  }
+
+  private begin(): Promise<boolean> {
     if (this.status.value === 'on') return Promise.resolve(true);
     if (this.status.value === 'paused') return this.resume();
     // A second call while starting (double tap, two screens) shares the first attempt.
@@ -112,18 +135,18 @@ export class Engine {
       stream = await this.openMic(this.useId);
     } catch (e) {
       if (gen === this.gen) this.fail(mapMicError(e));
-      return false;
+      return gen === this.gen ? false : this.handOff(gen);
     }
-    if (gen !== this.gen) { stream.getTracks().forEach((t) => t.stop()); return false; }
+    if (gen !== this.gen) { stream.getTracks().forEach((t) => t.stop()); return this.handOff(gen); }
     try {
       if (this.moduleCtx !== ctx) { await ctx.audioWorklet.addModule(captureUrl); this.moduleCtx = ctx; }
     } catch (e) {
       stream.getTracks().forEach((t) => t.stop());
       if (gen === this.gen) this.fail('error');
       console.error('worklet', e);
-      return false;
+      return gen === this.gen ? false : this.handOff(gen);
     }
-    if (gen !== this.gen) { stream.getTracks().forEach((t) => t.stop()); return false; }
+    if (gen !== this.gen) { stream.getTracks().forEach((t) => t.stop()); return this.handOff(gen); }
     this.stream = stream;
     this.buildGraph(ctx, stream);
     this.status.value = 'on';
@@ -132,6 +155,13 @@ export class Engine {
     void this.requestWakeLock();
     void this.refreshDevices();
     return true;
+  }
+
+  /** Result for a superseded start: the restart's result if restart() replaced it, else false (stopped). */
+  private handOff(gen: number): Promise<boolean> | false {
+    const next = this.successor.get(gen);
+    this.successor.delete(gen);
+    return next ?? false;
   }
 
   private async openMic(deviceId: string | null): Promise<MediaStream> {
@@ -196,6 +226,7 @@ export class Engine {
 
   /** Stops listening and releases the mic (the browser's recording indicator goes off). */
   stop() {
+    this.successor.clear(); // a start cut short by stop() resolves false
     this.halt();
     // The next session tries the chosen device again (a fallback lasts one session).
     this.useId = this.preferredId;
@@ -203,6 +234,7 @@ export class Engine {
 
   private halt() {
     this.gen++;
+    this.restartOnResume = false;
     this.teardownGraph();
     this.worker?.postMessage({ type: 'mode', mode: 'idle' } satisfies MainToWorker);
     this.worker?.postMessage({ type: 'reset' } satisfies MainToWorker);
@@ -214,11 +246,24 @@ export class Engine {
     if (this.ctx?.state === 'suspended') void this.ctx.resume().catch(() => {});
   }
 
+  /**
+   * Rebuilds the session (device change, track ended). While paused for a hidden tab it only marks
+   * the session: resume() rebuilds it, so the context stays suspended until the user comes back.
+   */
   private async restart() {
+    if (this.status.value === 'paused') { this.restartOnResume = true; return; }
+    await this.rebuild();
+  }
+
+  private async rebuild() {
     const mode = this.mode;
+    // A start still in flight resolves with this restart's result (its caller gets the mic that opens).
+    const prior = this.status.value === 'starting' ? this.gen : null;
     this.halt();
     this.mode = mode;
-    await this.start();
+    const next = this.begin();
+    if (prior !== null) this.successor.set(prior, next);
+    await next;
   }
 
   private fail(p: MicProblem) {
@@ -240,7 +285,7 @@ export class Engine {
     if (this.status.value !== 'paused') return this.status.value === 'on';
     const live = this.stream?.getAudioTracks().some((t) => t.readyState === 'live');
     this.hiddenPaused.value = false;
-    if (!live) { await this.restart(); return this.running; }
+    if (!live || this.restartOnResume) { await this.rebuild(); return this.running; }
     try { await this.ctx?.resume(); } catch { /* ignore */ }
     this.status.value = 'on';
     void this.requestWakeLock();
@@ -282,11 +327,21 @@ export class Engine {
 
   private async requestWakeLock() {
     const nav = navigator as Navigator & { wakeLock?: { request(t: 'screen'): Promise<{ release(): Promise<void> }> } };
-    if (!nav.wakeLock || this.wakeLock || document.visibilityState !== 'visible') return;
-    try { this.wakeLock = await nav.wakeLock.request('screen'); } catch { /* low battery or unsupported: ignore */ }
+    // One request at a time: two overlapping requests would both assign, leaking the first lock.
+    if (!nav.wakeLock || this.wakeLock || this.wakeAsk === this.wakeSeq || document.visibilityState !== 'visible') return;
+    const ask = this.wakeAsk = this.wakeSeq;
+    try {
+      const lock = await nav.wakeLock.request('screen');
+      // Released (stop, pause) while the request was pending, or another lock already held: drop this one.
+      if (ask !== this.wakeSeq || this.wakeLock || this.status.value !== 'on') void lock.release().catch(() => {});
+      else this.wakeLock = lock;
+    } catch { /* low battery or unsupported: ignore */ } finally {
+      if (this.wakeAsk === ask) this.wakeAsk = null;
+    }
   }
 
   private async releaseWakeLock() {
+    this.wakeSeq++;
     const w = this.wakeLock;
     this.wakeLock = null;
     try { await w?.release(); } catch { /* ignore */ }
