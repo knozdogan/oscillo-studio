@@ -56,6 +56,12 @@ test('tuner hears the fake-mic A2 as string 5 / A', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+test('the production build carries the strict CSP', async ({ page }) => {
+  await page.goto('./#/tune');
+  const csp = await page.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute('content');
+  expect(csp).toBe("default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'");
+});
+
 test('mic access flow reaches the input check', async ({ page }) => {
   await page.goto('./#/mic');
   await page.getByRole('button', { name: 'Allow microphone' }).click();
