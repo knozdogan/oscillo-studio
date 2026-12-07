@@ -31,6 +31,7 @@ export class BeatScheduler {
   private running = false;
   readonly beatsPerBar: number;
   private countInBeats: number;
+  private maxBeats = Infinity;
 
   constructor(opts: { bpm: number; beatsPerBar?: number; countInBars?: number }) {
     this.bpm = clampBpm(opts.bpm);
@@ -41,8 +42,9 @@ export class BeatScheduler {
   get isRunning() { return this.running; }
   get tempo() { return this.pending ?? this.bpm; }
 
-  start(t0: number, countInBars = 1) {
-    this.next = t0; this.index = 0; this.running = true;
+  /** Starts the grid at `t0`. `maxBeats` (count-in included) stops it after that many beats. */
+  start(t0: number, countInBars = 1, maxBeats = Infinity) {
+    this.next = t0; this.index = 0; this.running = true; this.maxBeats = maxBeats;
     this.countInBeats = countInBars * this.beatsPerBar;
     if (this.pending) { this.bpm = this.pending; this.pending = null; }
   }
@@ -59,6 +61,7 @@ export class BeatScheduler {
   advance(until: number): Beat[] {
     const out: Beat[] = [];
     while (this.running && this.next < until) {
+      if (this.index >= this.maxBeats) { this.running = false; break; }
       const i = this.index, countIn = i < this.countInBeats;
       const beatInBar = (countIn ? i : i - this.countInBeats) % this.beatsPerBar;
       out.push({ index: i, beatInBar, bar: countIn ? -1 : Math.floor((i - this.countInBeats) / this.beatsPerBar), time: this.next, bpm: this.bpm, countIn });
@@ -95,11 +98,11 @@ export class Metronome {
   get running() { return this.grid.isRunning; }
 
   /** Starts with a one-bar count-in; the first click is `delay` seconds from now. */
-  start(countInBars = 1, delay = 0.12) {
+  start(countInBars = 1, delay = 0.12, maxBeats = Infinity) {
     this.stop();
-    this.grid.start(this.ctx.currentTime + delay, countInBars);
-    this.tick();
+    this.grid.start(this.ctx.currentTime + delay, countInBars, maxBeats);
     this.timer = setInterval(() => this.tick(), LOOKAHEAD_MS);
+    this.tick();
   }
 
   stop() {
@@ -114,9 +117,11 @@ export class Metronome {
 
   private tick() {
     for (const b of this.grid.advance(this.ctx.currentTime + this.ahead)) {
+      if (this.timer === null) break; // stopped by a listener
       if (this.click) this.scheduleClick(b.beatInBar === 0, b.time);
       for (const fn of this.listeners) fn(b);
     }
+    if (!this.grid.isRunning && this.timer) { clearInterval(this.timer); this.timer = null; }
   }
 
   private scheduleClick(accent: boolean, t: number) {

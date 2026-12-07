@@ -40,3 +40,14 @@ describe('BeatScheduler', () => {
     expect(s.advance(10)).toEqual([]);
   });
 });
+
+describe('BeatScheduler limits', () => {
+  it('stops after maxBeats (calibration: 4 count-in + 12 clicks)', () => {
+    const s = new BeatScheduler({ bpm: 80 });
+    s.start(0, 1, 16);
+    const b = s.advance(100);
+    expect(b.length).toBe(16);
+    expect(b.filter((x) => !x.countIn).length).toBe(12);
+    expect(s.isRunning).toBe(false);
+  });
+});
