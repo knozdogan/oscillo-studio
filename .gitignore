@@ -4,3 +4,6 @@ dev-dist
 coverage
 .DS_Store
 *.log
+test-results
+playwright-report
+e2e/fixtures/*.wav

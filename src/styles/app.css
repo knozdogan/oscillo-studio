@@ -73,3 +73,6 @@ kbd { min-width: 54px; text-align: center; padding: 4px 8px; border-radius: 6px;
 
 dialog.sheet { border: 1px solid var(--line); background: var(--surface-2); color: var(--text); border-radius: 20px; padding: 20px; width: min(520px, calc(100vw - 32px)); max-height: calc(100dvh - 48px); overflow: auto; }
 dialog.sheet::backdrop { background: rgba(0, 0, 0, 0.6); }
+
+/* The route-change focus target is not interactive: no ring on main itself. */
+main:focus, main:focus-visible { outline: none; }

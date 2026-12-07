@@ -125,8 +125,9 @@ export function ProgressionScreen() {
   const nextName = prog.chords[((cur >= 0 ? curPos : nextPos) + 1) % n];
   const beatIdx = hb && !hb.countIn ? hb.beatInBar : -1;
   const stats = drill.stats();
-  const timingWord = stats.timing === 'onBeat' ? t('onBeat') : stats.timing === 'late' ? t('late') : t('early');
-  const timingColor = stats.judged === 0 ? 'var(--text-3)' : stats.timing === 'onBeat' ? 'var(--ok)' : 'var(--warn)';
+  const timed = drill.bars.some((b) => b.result && b.offsetMs !== null);
+  const timingWord = !timed ? '—' : stats.timing === 'onBeat' ? t('onBeat') : stats.timing === 'late' ? t('late') : t('early');
+  const timingColor = !timed ? 'var(--text-3)' : stats.timing === 'onBeat' ? 'var(--ok)' : 'var(--warn)';
   const tipLine = t(stats.tip.key, { chord: stats.tip.chord });
   const listening = engine.status.value === 'on' && phase === 'running';
   const nowC = chordById(nowName), nextC = chordById(nextName);
@@ -149,9 +150,9 @@ export function ProgressionScreen() {
   });
 
   const calPrompt = st.latencyMs === null && (
-    <div style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '10px 12px', borderRadius: '12px', background: 'var(--surface-3)', fontSize: '13px', lineHeight: 1.45 }}>
+    <div style={{ display: 'flex', flexDirection: mobile ? 'row' : 'column', alignItems: mobile ? 'center' : 'stretch', gap: '10px', padding: '10px 12px', borderRadius: '12px', background: 'var(--surface-3)', fontSize: '13px', lineHeight: 1.45 }}>
       <span style={{ flex: 1, color: 'var(--text-2)' }}>{t('calNeeded')}</span>
-      <a href="#/settings/timing" class="btn-secondary" style={{ flexShrink: 0, minHeight: '44px', padding: '0 12px', borderRadius: '10px', border: '1px solid var(--fret-wire)', color: 'var(--text)', fontWeight: 600, display: 'flex', alignItems: 'center' }}>{t('calibrateNow')}</a>
+      <a href="#/settings/timing" class="btn-secondary" style={{ flexShrink: 0, justifyContent: 'center', minHeight: '44px', padding: '0 12px', borderRadius: '10px', border: '1px solid var(--fret-wire)', color: 'var(--text)', fontWeight: 600, display: 'flex', alignItems: 'center' }}>{t('calibrateNow')}</a>
     </div>
   );
   const barTimeline = (
