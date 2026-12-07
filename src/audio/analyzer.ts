@@ -126,6 +126,8 @@ export class Analyzer {
     this.offset = 0;
     this.nextPitch = PITCH_WINDOW; this.nextOnset = ONSET_WINDOW; this.nextChord = CHORD_RAW;
     this.levelPeak = 0;
+    // A new session may run on a new AudioContext whose clock starts again at 0.
+    this.lastPitchEmit = -Infinity; this.lastLevelEmit = -Infinity;
     this.resetPaths();
   }
 

@@ -111,6 +111,19 @@ describe('Analyzer', () => {
     expect(r.result).toBe('ringing');
   });
 
+  it('after init on a new context (clock back at 0), pitch and level events resume', () => {
+    const ev: WorkerToMain[] = [];
+    const a = new Analyzer((m) => ev.push(m), SR);
+    a.configure({ type: 'mode', mode: 'tuner' });
+    const tone = pluck([{ f0: 110, amp: 0.3, decay: 0.6 }], 1);
+    run(a, tone, 10 * SR); // first session: context time ~10 s
+    a.configure({ type: 'init', port: undefined as unknown as MessagePort, sampleRate: SR });
+    ev.length = 0;
+    run(a, tone, 0); // new AudioContext: frames start at 0 again
+    expect(ev.some((m) => m.type === 'level')).toBe(true);
+    expect(ev.some((m) => m.type === 'pitch')).toBe(true);
+  });
+
   it('idle mode emits only levels', () => {
     const ev: WorkerToMain[] = [];
     const a = new Analyzer((m) => ev.push(m), SR);
