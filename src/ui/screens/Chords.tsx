@@ -266,11 +266,11 @@ export function ChordsScreen() {
       <aside class="panel aside-l" aria-label={t('navChords')} style={{ width: '196px', flexShrink: 0, padding: '22px 18px', display: 'flex', flexDirection: 'column', gap: '18px' }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
           <h2 style={{ fontSize: '12px', color: 'var(--text-3)', fontWeight: 600 }}>{t('openChords')}</h2>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '6px' }}>{picker(OPEN_IDS, false)}</div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(48px, 1fr))', gap: '6px' }}>{picker(OPEN_IDS, false)}</div>
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
           <h2 style={{ fontSize: '12px', color: 'var(--text-3)', fontWeight: 600 }}>{t('powerChords')}</h2>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '6px' }}>{picker(POWER_IDS, false)}</div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(48px, 1fr))', gap: '6px' }}>{picker(POWER_IDS, false)}</div>
         </div>
         <div style={{ marginTop: 'auto', fontSize: '13px', lineHeight: 1.5, color: 'var(--text-3)' }}>{t('barre')}</div>
       </aside>
