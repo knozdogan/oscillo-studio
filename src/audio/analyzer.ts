@@ -106,6 +106,8 @@ export class Analyzer {
         this.sbsPending = null;
         break;
       case 'sensitivity':
+        // Rebuilding the detector drops its history (and any onset in progress): only on a real change.
+        if (m.level === this.sensitivity) break;
         this.sensitivity = m.level;
         this.onset = new OnsetDetector({ delta: ONSET_DELTA[m.level], window: 24, minGapMs: 70, mult: 1.6, fLo: 60, fHi: 5000 });
         break;

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Analyzer } from '../src/audio/analyzer';
+import { BASE_CONSTRAINTS, deviceAction, micConstraints } from '../src/audio/input';
 import { detectBrowser, mapMicError } from '../src/audio/micErrors';
 import type { WorkerToMain } from '../src/audio/protocol';
 import { Ring } from '../src/audio/ring';
@@ -31,6 +32,19 @@ describe('ring buffer', () => {
 });
 
 describe('Analyzer', () => {
+  it('sensitivity: the same level keeps the onset detector (no reset mid-drill), a new level rebuilds it', () => {
+    const a = new Analyzer(() => {}, SR);
+    const det = () => (a as unknown as { onset: object }).onset;
+    const d0 = det();
+    a.configure({ type: 'sensitivity', level: 1 });
+    expect(det()).toBe(d0);
+    a.configure({ type: 'sensitivity', level: 2 });
+    const d2 = det();
+    expect(d2).not.toBe(d0);
+    a.configure({ type: 'sensitivity', level: 2 });
+    expect(det()).toBe(d2);
+  });
+
   it('tuner mode: a synthetic A2 locks string 5 near 0 cents and emits ≤ 31 pitch events/s', () => {
     const ev: WorkerToMain[] = [];
     const a = new Analyzer((m) => ev.push(m), SR);
@@ -119,5 +133,28 @@ describe('mic errors', () => {
     expect(detectBrowser('Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/130 Mobile Safari/537.36')).toBe(4);
     expect(detectBrowser('Mozilla/5.0 (X11; Linux x86_64; rv:130.0) Gecko/20100101 Firefox/130.0')).toBe(2);
     expect(detectBrowser('Mozilla/5.0 (Windows NT 10.0) AppleWebKit/537.36 Chrome/130 Safari/537.36')).toBe(0);
+  });
+});
+
+describe('input devices', () => {
+  it('asks for stereo so the L/R channel select has two channels to pick from', () => {
+    expect(BASE_CONSTRAINTS.channelCount).toEqual({ ideal: 2 });
+    expect(BASE_CONSTRAINTS).toMatchObject({ echoCancellation: false, noiseSuppression: false, autoGainControl: false });
+    expect(micConstraints('abc').deviceId).toEqual({ exact: 'abc' });
+    expect(micConstraints(null).deviceId).toBeUndefined();
+  });
+
+  it('falls back once when the device in use goes, then restores it only when it reappears', () => {
+    // Listening on the chosen device, which is unplugged.
+    expect(deviceAction('usb', 'usb', ['default', 'builtin'], true)).toBe('fallback');
+    // On the default device now: further devicechange events while the chosen one stays missing do nothing.
+    expect(deviceAction('usb', null, ['default', 'builtin'], true)).toBeNull();
+    expect(deviceAction('usb', null, ['default'], true)).toBeNull();
+    // Plugged back in: switch back once; afterwards it is steady.
+    expect(deviceAction('usb', null, ['default', 'usb'], true)).toBe('restore');
+    expect(deviceAction('usb', 'usb', ['default', 'usb'], true)).toBeNull();
+    // No chosen device, or not listening: nothing to do.
+    expect(deviceAction(null, null, ['default'], true)).toBeNull();
+    expect(deviceAction('usb', 'usb', [], false)).toBeNull();
   });
 });

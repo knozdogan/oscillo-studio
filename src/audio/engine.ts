@@ -1,5 +1,6 @@
 import { signal } from '@preact/signals';
 import captureUrl from './capture.worklet.ts?worker&url';
+import { BASE_CONSTRAINTS, deviceAction, micConstraints } from './input';
 import { mapMicError, type MicProblem } from './micErrors';
 import type { Channel, MainToWorker, Mode, WorkerToMain } from './protocol';
 
@@ -12,7 +13,6 @@ export type EngineStatus = 'off' | 'starting' | 'on' | 'paused';
 export interface Level { t: number; rmsDb: number; peak: number; clip: boolean }
 export interface ProcessingReport { echoCancellation?: boolean; noiseSuppression?: boolean; autoGainControl?: boolean; sampleRate?: number; channelCount?: number }
 
-const BASE: MediaTrackConstraints = { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: { ideal: 1 } };
 type ConfigMsg = Extract<MainToWorker, { type: 'tuner' | 'chord' | 'sbs' | 'sensitivity' }>;
 
 export class Engine {
@@ -41,7 +41,10 @@ export class Engine {
   private gen = 0;
   private gainDb = 0;
   private channel: Channel = 2;
-  private deviceId: string | null = null;
+  /** The device chosen in Settings (null = system default). */
+  private preferredId: string | null = null;
+  /** The device the current session opens: the preferred one, or null after a fallback to the default. */
+  private useId: string | null = null;
   private devTimer: ReturnType<typeof setTimeout> | null = null;
   private wired = false;
   private pending: Promise<boolean> | null = null;
@@ -70,8 +73,9 @@ export class Engine {
   configure(opts: { gainDb?: number; channel?: Channel; deviceId?: string | null }) {
     if (opts.gainDb !== undefined) { this.gainDb = opts.gainDb; if (this.gain) this.gain.gain.value = Math.pow(10, opts.gainDb / 20); }
     if (opts.channel !== undefined) { this.channel = opts.channel; this.node?.port.postMessage({ type: 'channel', channel: opts.channel }); }
-    if (opts.deviceId !== undefined && opts.deviceId !== this.deviceId) {
-      this.deviceId = opts.deviceId;
+    if (opts.deviceId !== undefined && opts.deviceId !== this.preferredId) {
+      this.preferredId = this.useId = opts.deviceId;
+      this.deviceFallback.value = false;
       if (this.active) void this.restart();
     }
   }
@@ -105,7 +109,7 @@ export class Engine {
     if (!navigator.mediaDevices?.getUserMedia) { this.fail('insecure'); return false; }
     let stream: MediaStream;
     try {
-      stream = await this.openMic(this.deviceId);
+      stream = await this.openMic(this.useId);
     } catch (e) {
       if (gen === this.gen) this.fail(mapMicError(e));
       return false;
@@ -131,13 +135,15 @@ export class Engine {
   }
 
   private async openMic(deviceId: string | null): Promise<MediaStream> {
-    const audio: MediaTrackConstraints = deviceId ? { ...BASE, deviceId: { exact: deviceId } } : { ...BASE };
+    const audio = micConstraints(deviceId);
     let stream: MediaStream;
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio, video: false });
     } catch (e) {
       if ((e as DOMException)?.name === 'OverconstrainedError' && deviceId) {
+        // The chosen device is missing: use the default for this session, switch back when it reappears.
         this.deviceFallback.value = true;
+        if (this.useId === deviceId) this.useId = null;
         return this.openMic(null);
       }
       throw e;
@@ -145,7 +151,7 @@ export class Engine {
     const track = stream.getAudioTracks()[0];
     let s = track.getSettings() as ProcessingReport;
     if (s.echoCancellation || s.noiseSuppression || s.autoGainControl) {
-      try { await track.applyConstraints(BASE); s = track.getSettings() as ProcessingReport; } catch { /* keep what we have */ }
+      try { await track.applyConstraints(BASE_CONSTRAINTS); s = track.getSettings() as ProcessingReport; } catch { /* keep what we have */ }
     }
     this.processing.value = { echoCancellation: s.echoCancellation, noiseSuppression: s.noiseSuppression, autoGainControl: s.autoGainControl, sampleRate: s.sampleRate, channelCount: s.channelCount };
     this.deviceLabel.value = track.label;
@@ -190,6 +196,12 @@ export class Engine {
 
   /** Stops listening and releases the mic (the browser's recording indicator goes off). */
   stop() {
+    this.halt();
+    // The next session tries the chosen device again (a fallback lasts one session).
+    this.useId = this.preferredId;
+  }
+
+  private halt() {
     this.gen++;
     this.teardownGraph();
     this.worker?.postMessage({ type: 'mode', mode: 'idle' } satisfies MainToWorker);
@@ -204,7 +216,7 @@ export class Engine {
 
   private async restart() {
     const mode = this.mode;
-    this.stop();
+    this.halt();
     this.mode = mode;
     await this.start();
   }
@@ -237,11 +249,11 @@ export class Engine {
 
   private onTrackEnded() {
     if (this.status.value === 'off') return;
-    // Device unplugged or taken away: reopen the default device and tell the user.
+    // Device unplugged or taken away: reopen the default device and tell the user. The chosen device
+    // stays preferred; `devicechange` switches back once when it reappears (see deviceAction).
     this.deviceFallback.value = true;
-    const prev = this.deviceId;
-    this.deviceId = null;
-    void this.restart().finally(() => { this.deviceId = prev; });
+    this.useId = null;
+    void this.restart();
   }
 
   async refreshDevices() {
@@ -291,7 +303,9 @@ export class Engine {
       if (this.devTimer) clearTimeout(this.devTimer);
       this.devTimer = setTimeout(() => {
         void this.refreshDevices().then(() => {
-          if (this.deviceId && this.active && !this.devices.value.some((d) => d.id === this.deviceId)) this.onTrackEnded();
+          const act = deviceAction(this.preferredId, this.useId, this.devices.value.map((d) => d.id), this.active);
+          if (act === 'fallback') this.onTrackEnded();
+          else if (act === 'restore') { this.useId = this.preferredId; this.deviceFallback.value = false; void this.restart(); }
         });
       }, 500);
     });

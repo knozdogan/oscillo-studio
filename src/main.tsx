@@ -14,10 +14,12 @@ initStore();
 initRouter();
 initUi();
 // Input settings follow the store (device change restarts the mic; gain and channel apply live).
+// Sensitivity goes to the worker only when it changes (other settings, e.g. BPM, must not reset onsets).
+let sentSensitivity: number | null = null;
 effect(() => {
   const s = settings.value;
   engine.configure({ gainDb: s.gainDb, channel: s.channel, deviceId: s.deviceId });
-  engine.send({ type: 'sensitivity', level: s.sensitivity });
+  if (s.sensitivity !== sentSensitivity) { sentSensitivity = s.sensitivity; engine.send({ type: 'sensitivity', level: s.sensitivity }); }
 });
 render(<App />, document.getElementById('app')!);
 void initPwa();
