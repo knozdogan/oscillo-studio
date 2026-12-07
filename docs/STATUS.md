@@ -15,9 +15,9 @@ Branch `feat/app-v1` (local only: not pushed, no remote, not merged). Last updat
 | Check | Result |
 |---|---|
 | `npm run typecheck` (tsgo; includes `e2e/` and configs) | clean |
-| `npm test` (Vitest) | **150 passed**, 6 files (103 at the start of this branch) |
+| `npm test` (Vitest) | **167 passed**, 7 files (103 at the start of this branch) |
 | `npm run build` | ok, ~130 ms. 16 precache entries |
-| `npm run budgets` (spec §17) | initial JS **44.8 kB** brotli (≤ 60) · worklet **0.5 kB** (≤ 15) · worker **7.1 kB** (≤ 40) · worklet and worker precached · 4 self-hosted variable woff2 (Latin + Latin Ext) |
+| `npm run budgets` (spec §17) | initial JS **45.2 kB** brotli (≤ 60) · worklet **0.5 kB** (≤ 15) · worker **7.2 kB** (≤ 40) · worklet and worker precached · 4 self-hosted variable woff2 (Latin + Latin Ext) |
 | `npm run e2e` (Chromium headless shell 1255, desktop 1280×800 and phone 390×844) | **22 passed** (11 tests × 2 viewports) |
 
 The E2E suite (`e2e/app.spec.ts`) checks:
@@ -157,6 +157,22 @@ A review after release prep found ten correctness bugs; each is fixed at its roo
 8. **Reference tone end** no longer sets the engine mode after the Tuner unmounts or after a newer tone started. No automated test (needs real audio output timing); checked by reading.
 9. **Permission 'unknown'** on the Tuner tries to listen instead of redirecting to `#/mic`. Test: E2E.
 10. **Chords string-by-string** reads tuning and A4 through a ref (no stale closure). No automated test (component closure); checked by reading.
+
+## Second review fixes (2026-12-07)
+
+A second review found nine more bugs; each is fixed at its root.
+
+1. **Settings input meter vs. Tuner:** `engine.start()` now hands out a claim (`engine.claim`), and `engine.release(claim)` stops only if no later `start()` joined the session. The Settings meter releases its claim on leave, so it no longer stops the Tuner's session; leaving mid-start cancels the start. The Tuner joins a start in flight (`status 'starting'`) instead of staying idle. Test: `tests/engine.test.ts`.
+2. **Progression timing word** divides on-the-beat bars by the bars that had a strum (missed bars have no offset). Test: `tests/controllers.test.ts`.
+3. **Restart while paused** (hidden tab: device change, track ended) is deferred to `resume()`; the context stays suspended and the pause banner stays. Test: `tests/engine.test.ts`.
+4. **Restart during a pending start:** the superseded start resolves with the restart's result (a chain of restarts is followed); a start cut short by `stop()` still resolves false. Test: `tests/engine.test.ts`.
+5. **Analyzer `reset()`** clears the pitch and level emit times, so a new AudioContext (clock back at 0) gets pitch and level events again. Test: `tests/audio.test.ts`.
+6. **"New best"** shows only when the run beat the saved best (`summaryCopy`, `src/ui/logic.ts`). `recordSession` saves the first result per key even if 0; a first 0 run reads "Time's up · Best stays at 0", and the next non-zero run is a new best. Tests: `tests/store_i18n.test.ts`, `tests/ui_logic.test.ts`.
+7. **Schema v2:** v1 stored `streak.last` as a UTC day; `today()` is local. The v1→v2 migration (`utcDayToLocal`) maps it to the later of the two possible local days, never after today, so the switch never breaks a running streak (worst case: one day does not add to it). Session dates stay as written; nothing reads them. Test: `tests/store_i18n.test.ts`.
+8. **Progression session tempo** is the median `bpm` of the judged bars (`stats().bpm`), not the BPM setting at save time. Test: `tests/controllers.test.ts`.
+9. **Wake lock:** one request at a time; a lock granted after release (stop, pause) or while another is held is released at once. Test: `tests/engine.test.ts`.
+
+`tests/engine.test.ts` runs the engine against fake browser globals (AudioContext, getUserMedia, Worker, Wake Lock) with deferred promises, so each race is played out step by step.
 
 ## Known gaps and limitations
 
