@@ -5,7 +5,7 @@ export const tr: Dict = {
   navTune: 'Akort', navChords: 'Akorlar', navPractice: 'Antrenman', navSettings: 'Ayarlar', mainNav: 'Ana menü', language: 'Dil',
   micIdle: 'Mikrofon beklemede', listening: 'Dinliyor', paused: 'Duraklatıldı',
   skip: 'İçeriğe geç',
-  stepsAria: 'Kurulum adımları', s1: 'Mikrofona izin ver', s2: 'Girişi kontrol et', s3: 'Akort et',
+  stepsAria: 'Kurulum adımları', step1: 'Mikrofona izin ver', step2: 'Girişi kontrol et', step3: 'Akort et',
   introTitle: 'oscillo gitarını duysun', introBody: 'Akort ve akor kontrolü mikrofonunu dinler. Tarayıcın önce sana soracak.',
   p1h: 'Ses cihazından hiç çıkmaz.', p1t: 'Hiçbir şey kaydedilmez, yüklenmez ya da paylaşılmaz.',
   p2h: 'En iyi giriş:', p2t: 'USB ses kartı ya da amfinin hoparlörüne yakın bir mikrofon.',
@@ -95,5 +95,13 @@ export const tr: Dict = {
   shortcutsTitle: 'Klavye kısayolları', close: 'Kapat',
   kSpace: 'Dinlemeyi başlat/durdur, çalışmayı başlat/duraklat', kArrows: 'Önceki / sonraki akor', kS: 'Tel tel kontrol et', kUpDown: 'Tempo ±5 BPM (Shift: ±1)',
   kNum: 'Akortta tel seç', kF: 'Çevirme okunu ters çevir', kL: 'Dili değiştir', kQ: 'Bu listeyi göster', kEsc: 'Kapat',
-  lowStrings: 'Bu mikrofonda kalın teller zayıf, bu yüzden üst seslerinden kontrol ediliyor.'
+  lowStrings: 'Bu mikrofonda kalın teller zayıf, bu yüzden üst seslerinden kontrol ediliyor.',
+  // Added in v1 build
+  start60: '60 saniye başlat', nut: 'eşik', liveShort: 'Canlı',
+  annIn: '{n}. tel, {note}, akortlu', annSharp: '{n}. tel, {note}, {c} sent tiz', annFlat: '{n}. tel, {note}, {c} sent pes',
+  rowAria: '{n}. tel: {state}', lgSilent: 'çalmamalı',
+  neckFret: '{n}. tel {f}. perde, {finger}', neckOpen: '{n}. tel açık', neckMute: '{n}. tel çalınmaz', fingerWord: '{name} parmak',
+  deviceLost: 'Giriş cihazın kayboldu, oscillo varsayılan mikrofona geçti.',
+  changesTip: 'Mikrofonun duyduğu her temiz akor bir geçiş sayılır. Ellerin gitarda kalsın, tıklamaya gerek yok.',
+  shortcutsSwitch: 'Tek tuşlu kısayollar', shortcutsSwitchHelp: 'Harf, rakam ve ? tuşları. Ekran okuyucun ya da sesli kontrolle çakışırsa kapat.',
 };

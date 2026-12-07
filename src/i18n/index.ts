@@ -1,5 +1,6 @@
 import { computed, signal } from '@preact/signals';
 import { en, type Key } from './en';
+export type { Key } from './en';
 import { tr } from './tr';
 
 export type Lang = 'en' | 'tr';

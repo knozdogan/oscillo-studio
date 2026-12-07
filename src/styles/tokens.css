@@ -1,0 +1,31 @@
+/* Design tokens (spec §2). Dark only; components use these variables, not raw hex. */
+:root {
+  color-scheme: dark;
+  --bg: #121212;
+  --surface-1: #1C1C1E;
+  --surface-2: #232326;
+  --surface-3: #26262A;
+  --surface-sel: #2E2E33;
+  --line: #3A3A40;
+  --text: #EDEBE6;
+  --text-2: #C4C1BA;
+  --text-3: #A09E98;
+  --text-on-light-2: #4A4844;
+  --ok: #9AD1AC; --ok-bg: #1F3327; --ok-border: #3F6B4F;
+  --warn: #E39A4F; --warn-bg: #3A2717;
+  --idle: #6E6B66;
+  --fret-wire: #8A867E;
+  --tick-major: #8A8883; --tick-minor: #4A4A50;
+  --wood: #2B221C;
+  --nut: #E6DECB;
+  --string-played: #B8B2A6; --string-muted: #4E4740; --string-live-off: #3A332D;
+  --finger-1: #7DB3E8;
+  --finger-2: #E3C25B;
+  --finger-3: #D98BB5;
+  --finger-4: #8F74D6;
+  --r-panel: 24px; --r-mtuner: 22px; --r-card: 20px; --r-nownext: 18px; --r-bar: 16px;
+  --r-cta: 14px; --r-track: 12px; --r-chip: 10px; --r-navitem: 9px; --r-step: 8px; --r-lang: 7px; --r-pill: 99px;
+  --nav-h: 64px; --mnav-h: 56px; --tabbar-h: 76px; --aside-l: 196px; --aside-r: 300px; --headstock-col: 440px;
+  --font-sans: "Geist", system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, monospace;
+}
