@@ -1,0 +1,28 @@
+{
+  "name": "oscillo-studio",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "oscillo: a browser tuner, chord trainer and practice drills for beginner electric guitarists. No audio leaves your device.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@fontsource-variable/geist": "^5.3.1",
+    "@fontsource-variable/geist-mono": "^5.3.1",
+    "@preact/signals": "^2.11.4",
+    "pitchy": "^4.1.0",
+    "preact": "^11.3.0"
+  },
+  "devDependencies": {
+    "@preact/preset-vite": "^2.10.6",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1",
+    "vite-plugin-pwa": "^2.0.0",
+    "vitest": "^5.1.2"
+  }
+}

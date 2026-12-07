@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Practice — One-minute Changes</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#A09E98;text-decoration:none}a:hover{color:#EDEBE6}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 1280px; height: 800px; box-sizing: border-box; background: #121212; color: #EDEBE6; font-family: Geist, system-ui, sans-serif; display: flex; flex-direction: column">
+
+  <nav style="height: 64px; box-sizing: border-box; padding: 0 28px; display: flex; align-items: center; justify-content: space-between">
+    <div style="display: flex; align-items: center; gap: 36px">
+      <div style="font-weight: 700; font-size: 19px; letter-spacing: -0.03em">oscillo</div>
+      <div style="display: flex; gap: 2px; padding: 4px; border-radius: 12px; background: #1C1C1E">
+        <a href="Tuner.dc.html" style="padding: 8px 16px; border-radius: 9px; font-size: 14px">{{t.tune}}</a>
+        <a href="Chords.dc.html" style="padding: 8px 16px; border-radius: 9px; font-size: 14px">{{t.chords}}</a>
+        <a href="Practice.dc.html" style="padding: 8px 16px; border-radius: 9px; background: #2E2E33; color: #EDEBE6; font-weight: 600; font-size: 14px">{{t.practise}}</a>
+      </div>
+    </div>
+    <div style="display: flex; align-items: center; gap: 16px">
+      <div style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: #C4C1BA"><span style="width: 8px; height: 8px; border-radius: 99px; background: {{micDot}}"></span>{{micLabel}}</div>
+      <div role="group" aria-label="Language" style="display: flex; padding: 3px; border-radius: 10px; background: #1C1C1E">
+        <button onClick="{{setEn}}" aria-pressed="{{enOn}}" style="min-width: 44px; min-height: 36px; border: 0; padding: 6px 10px; border-radius: 7px; font-size: 13px; font-weight: 600; background: {{enBg}}; color: #EDEBE6">EN</button>
+        <button onClick="{{setTr}}" aria-pressed="{{trOn}}" style="min-width: 44px; min-height: 36px; border: 0; padding: 6px 10px; border-radius: 7px; font-size: 13px; font-weight: 600; background: {{trBg}}; color: #EDEBE6">TR</button>
+      </div>
+      <a href="Settings.dc.html" aria-label="{{t.settings}}" style="width: 44px; height: 44px; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: #C4C1BA"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></a>
+    </div>
+  </nav>
+
+  <div style="flex: 1; display: flex; gap: 16px; padding: 0 28px 28px; min-height: 0">
+    <aside style="width: 196px; flex-shrink: 0; box-sizing: border-box; border-radius: 24px; background: #1C1C1E; padding: 22px 16px; display: flex; flex-direction: column; gap: 20px">
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <div style="font-size: 12px; color: #A09E98; font-weight: 600; padding: 0 4px">{{t.drills}}</div>
+        <button style="text-align: left; border: 0; border-radius: 12px; padding: 10px 12px; background: #EDEBE6; color: #121212"><div style="font-size: 14px; font-weight: 600">{{t.d1}}</div><div style="font-size: 12px; color: #4A4844">{{t.d1s}}</div></button>
+        <a href="Progression.dc.html" style="display: block; border-radius: 12px; padding: 10px 12px; color: #EDEBE6"><div style="font-size: 14px; font-weight: 600">{{t.d2}}</div><div style="font-size: 12px; color: #A09E98">{{t.d2s}}</div></a>
+        <button style="text-align: left; border: 0; border-radius: 12px; padding: 10px 12px; background: transparent; color: #A09E98"><div style="font-size: 14px; font-weight: 600">{{t.d3}}</div><div style="font-size: 12px">{{t.soon}}</div></button>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <div style="font-size: 12px; color: #A09E98; font-weight: 600; padding: 0 4px">{{t.pairs}}</div>
+        <sc-for list="{{pairs}}" as="p" hint-placeholder-count="5">
+          <button onClick="{{p.pick}}" aria-pressed="{{p.on}}" style="display: flex; align-items: center; justify-content: space-between; min-height: 44px; border: 0; border-radius: 10px; padding: 0 12px; background: {{p.bg}}; color: #EDEBE6">
+            <span style="font-size: 15px; font-weight: 600">{{p.label}}</span>
+            <span style="font-family: 'Geist Mono', monospace; font-size: 12px; color: #A09E98">{{p.best}}</span>
+          </button>
+        </sc-for>
+      </div>
+    </aside>
+
+    <main style="flex: 1; min-width: 0; box-sizing: border-box; border-radius: 24px; background: #1C1C1E; padding: 24px 28px; display: flex; flex-direction: column; gap: 20px">
+      <div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 16px">
+        <div style="display: flex; flex-direction: column; gap: 4px">
+          <div style="font-size: 13px; color: #A09E98">{{t.d1}} · {{pairLabel}}</div>
+          <div style="display: flex; align-items: baseline; gap: 12px">
+            <span style="font-size: 88px; font-weight: 600; letter-spacing: -0.05em; line-height: 0.9">{{count}}</span>
+            <span style="font-size: 16px; color: #C4C1BA">{{t.clean}}</span>
+          </div>
+        </div>
+        <div style="text-align: right; display: flex; flex-direction: column; gap: 4px; padding-bottom: 6px">
+          <div style="font-family: 'Geist Mono', monospace; font-size: 34px; font-weight: 500">{{clock}}</div>
+          <div style="font-size: 13px; color: #A09E98">{{t.best}} {{best}} · {{diffLabel}}</div>
+        </div>
+      </div>
+      <div style="height: 8px; border-radius: 99px; background: #2E2E33; overflow: hidden"><div style="width: {{progress}}%; height: 100%; border-radius: 99px; background: #EDEBE6"></div></div>
+
+      <sc-if value="{{counting}}" hint-placeholder-val="{{ false }}">
+        <div role="status" style="display: flex; align-items: center; gap: 14px; padding: 12px 16px; border-radius: 14px; background: #26262A">
+          <span style="font-family: 'Geist Mono', monospace; font-size: 40px; font-weight: 500; line-height: 1">{{cinNum}}</span>
+          <div style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 13px; font-weight: 600">{{t.countIn}}</span><span style="font-size: 12px; color: #A09E98">{{t.countSub}}</span></div>
+          <div style="display: flex; gap: 6px"><sc-for list="{{cinDots}}" as="cd" hint-placeholder-count="4"><span style="width: 10px; height: 10px; border-radius: 99px; box-sizing: border-box; border: 1px solid #EDEBE6; background: {{cd.bg}}"></span></sc-for></div>
+        </div>
+      </sc-if>
+      <sc-if value="{{done}}" hint-placeholder-val="{{ false }}">
+        <div role="status" style="border-radius: 18px; padding: 24px; background: #232326; border: 2px solid #EDEBE6; display: flex; flex-direction: column; gap: 12px">
+          <div style="font-size: 13px; font-weight: 600; letter-spacing: 0.06em; color: {{sumColor}}">{{sumTitle}}</div>
+          <div style="display: flex; align-items: baseline; gap: 10px"><span style="font-size: 88px; font-weight: 600; letter-spacing: -0.05em; line-height: 0.9">{{count}}</span><span style="font-size: 15px; color: #C4C1BA">{{t.clean}} · {{pairLabel}}</span></div>
+          <div style="font-size: 14px; line-height: 1.5; color: #C4C1BA">{{sumBody}}</div>
+          <div style="display: flex; gap: 8px">
+            <button onClick="{{toggle}}" style="flex: 1; min-height: 48px; border: 0; border-radius: 12px; background: #EDEBE6; color: #121212; font-size: 15px; font-weight: 600">{{t.again}}</button>
+            <button onClick="{{nextPair}}" style="flex: 1; min-height: 48px; border-radius: 12px; border: 1px solid #8A867E; background: transparent; color: #EDEBE6; font-size: 15px; font-weight: 600">{{t.nextPair}}</button>
+          </div>
+        </div>
+      </sc-if>
+      <sc-if value="{{notDone}}" hint-placeholder-val="{{ true }}">
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px">
+        <sc-for list="{{cards}}" as="cd" hint-placeholder-count="2">
+          <div style="border-radius: 18px; padding: 16px; background: {{cd.bg}}; border: 2px solid {{cd.border}}; opacity: {{cd.op}}; display: flex; flex-direction: column; gap: 12px">
+            <div style="display: flex; align-items: baseline; gap: 10px">
+              <span style="font-size: 12px; font-weight: 600; letter-spacing: 0.06em; color: {{cd.tagColor}}">{{cd.tag}}</span>
+              <span style="font-size: 44px; font-weight: 600; letter-spacing: -0.04em; line-height: 1">{{cd.name}}</span>
+              <span style="font-size: 14px; color: #A09E98">{{cd.full}}</span>
+            </div>
+            <div style="display: flex; flex-direction: column">
+              <sc-for list="{{cd.rows}}" as="r" hint-placeholder-count="6">
+                <div style="display: flex; align-items: center; height: 30px; gap: 8px">
+                  <span style="width: 28px; font-family: 'Geist Mono', monospace; font-size: 12px; color: #A09E98">{{r.label}}</span>
+                  <div style="flex: 1; height: 100%; position: relative; display: flex; background: #2B221C; border-radius: {{r.radius}}">
+                    <div style="position: absolute; left: 0; right: 0; top: 50%; height: {{r.thick}}px; margin-top: {{r.thickOff}}px; background: {{r.strColor}}"></div>
+                    <sc-for list="{{r.cells}}" as="c" hint-placeholder-count="5">
+                      <div style="flex: {{c.flex}}; border-right: {{c.wire}}; position: relative; display: flex; align-items: center; justify-content: center">
+                        <sc-if value="{{c.dot}}" hint-placeholder-val="{{ false }}">
+                          <span role="img" aria-label="{{c.aria}}" style="position: relative; width: 22px; height: 22px; border-radius: 99px; box-sizing: border-box; background: {{c.color}}; border: 2px solid #121212"></span>
+                        </sc-if>
+                        <sc-if value="{{c.mark}}" hint-placeholder-val="{{ false }}">
+                          <span style="position: relative; width: 18px; height: 18px; border-radius: 99px; box-sizing: border-box; background: {{c.markBg}}; border: 2px solid {{c.markBorder}}; color: #A09E98; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{c.markText}}</span>
+                        </sc-if>
+                      </div>
+                    </sc-for>
+                  </div>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+
+      <div style="margin-top: auto; display: flex; align-items: center; gap: 10px; font-size: 14px; color: #C4C1BA">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9AD1AC" stroke-width="2" aria-hidden="true" style="flex-shrink: 0"><path d="M20 6 9 17l-5-5"/></svg>
+        <span>{{t.tip}}</span>
+      </div>
+      </sc-if>
+    </main>
+
+    <aside style="width: 300px; flex-shrink: 0; box-sizing: border-box; border-radius: 24px; background: #1C1C1E; padding: 24px; display: flex; flex-direction: column; gap: 20px">
+      <div style="display: flex; flex-direction: column; gap: 10px">
+        <div style="display: flex; align-items: center; justify-content: space-between">
+          <div style="font-size: 13px; color: #A09E98">{{t.live}} · {{nowName}}</div>
+          <div style="display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: {{liveFg}}"><span style="width: 8px; height: 8px; border-radius: 99px; background: {{liveFg}}; opacity: {{pulse}}"></span>{{liveLabel}}</div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 2px">
+          <sc-for list="{{liveRows}}" as="lr" hint-placeholder-count="6">
+            <div style="display: flex; align-items: center; height: 26px; gap: 8px">
+              <span style="width: 26px; font-family: 'Geist Mono', monospace; font-size: 12px; color: #A09E98">{{lr.label}}</span>
+              <div style="flex: 1; height: 100%; position: relative; display: flex; background: #2B221C; border-radius: {{lr.radius}}">
+                <div style="position: absolute; left: 0; right: 0; top: 50%; height: {{lr.thick}}px; margin-top: {{lr.thickOff}}px; background: {{lr.strColor}}"></div>
+                <sc-for list="{{lr.cells}}" as="c" hint-placeholder-count="5">
+                  <div style="flex: {{c.flex}}; border-right: {{c.wire}}; position: relative; display: flex; align-items: center; justify-content: center">
+                    <sc-if value="{{c.show}}" hint-placeholder-val="{{ false }}">
+                      <span style="position: relative; width: 14px; height: 14px; border-radius: 99px; box-sizing: border-box; background: {{c.bg}}; border: 2px {{c.borderStyle}} {{c.border}}; opacity: {{c.op}}"></span>
+                    </sc-if>
+                  </div>
+                </sc-for>
+              </div>
+              <div style="width: 32px; height: 6px; border-radius: 99px; background: #2E2E33; overflow: hidden"><div style="width: {{lr.meter}}%; height: 100%; border-radius: 99px; background: #9AD1AC"></div></div>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 10px">
+        <div style="font-size: 13px; color: #A09E98">{{t.history}}</div>
+        <sc-if value="{{notFirst}}" hint-placeholder-val="{{ true }}">
+        <div style="display: flex; align-items: flex-end; gap: 6px; height: 64px">
+          <sc-for list="{{history}}" as="h" hint-placeholder-count="7">
+            <div style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px">
+              <div style="width: 100%; height: {{h.h}}px; border-radius: 4px; background: {{h.color}}"></div>
+            </div>
+          </sc-for>
+        </div>
+        </sc-if>
+        <sc-if value="{{first}}" hint-placeholder-val="{{ false }}">
+          <div style="height: 64px; box-sizing: border-box; border-radius: 8px; border: 1px dashed #6E6B66; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px"><span style="font-size: 13px; font-weight: 600">{{t.emptyTitle}}</span><span style="font-size: 12px; color: #A09E98">{{t.emptyBody}}</span></div>
+        </sc-if>
+        <div style="display: flex; justify-content: space-between; font-size: 12px; color: #A09E98"><span>{{t.weekAgo}}</span><span>{{t.today}}</span></div>
+        <div style="display: flex; gap: 8px">
+          <div style="flex: 1; padding: 10px 12px; border-radius: 12px; background: #26262A"><div style="font-size: 12px; color: #A09E98">{{t.streak}}</div><div style="font-size: 20px; font-weight: 600">{{streakText}}</div></div>
+          <div style="flex: 1; padding: 10px 12px; border-radius: 12px; background: #26262A"><div style="font-size: 12px; color: #A09E98">{{t.best}}</div><div style="font-size: 20px; font-weight: 600">{{best}}</div></div>
+        </div>
+      </div>
+
+      <div style="margin-top: auto; display: flex; flex-direction: column; gap: 10px">
+        <div style="display: flex; align-items: center; justify-content: space-between; padding: 6px 6px 6px 14px; border-radius: 12px; background: #26262A">
+          <span style="font-size: 14px; color: #C4C1BA">{{t.metronome}}</span>
+          <div style="display: flex; align-items: center; gap: 6px">
+            <button onClick="{{bpmDown}}" aria-label="{{t.slower}}" style="width: 44px; height: 44px; border: 0; border-radius: 9px; background: #2E2E33; color: #EDEBE6; font-size: 18px">−</button>
+            <span style="min-width: 64px; text-align: center; font-family: 'Geist Mono', monospace; font-size: 14px">{{bpm}} BPM</span>
+            <button onClick="{{bpmUp}}" aria-label="{{t.faster}}" style="width: 44px; height: 44px; border: 0; border-radius: 9px; background: #2E2E33; color: #EDEBE6; font-size: 18px">+</button>
+          </div>
+        </div>
+        <button onClick="{{toggle}}" style="min-height: 56px; border: 0; border-radius: 14px; background: #EDEBE6; color: #121212; font-size: 16px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 10px">
+          <sc-if value="{{running}}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></sc-if>
+          <sc-if value="{{notRunning}}" hint-placeholder-val="{{ true }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg></sc-if>
+          {{cta}}
+        </button>
+        <div style="font-family: 'Geist Mono', monospace; font-size: 12px; color: #A09E98; text-align: center">{{t.keys}}</div>
+      </div>
+    </aside>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"firstRun":{"editor":"range","default":0,"min":0,"max":1,"step":1,"unit":" (1 = first visit, no history yet)"},"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { lang: 'en', pair: 0, running: false, tick: 0, count: 23, secs: 22, nowIdx: 1, bpm: 70, cin: 0 }; }
+  componentWillUnmount() { clearInterval(this.timer); }
+  toggle() {
+    if (this.state.running) { clearInterval(this.timer); this.setState({ running: false }); return; }
+    const fresh = this.state.secs <= 0 ? { count: 0, secs: 60, tick: 0 } : {};
+    this.setState({ running: true, cin: 16, ...fresh });
+    clearInterval(this.timer);
+    this.timer = setInterval(() => this.setState((st) => {
+      if (st.cin > 0) return { cin: st.cin - 1 };
+      const tick = st.tick + 1, next = { tick };
+      if (tick % 5 === 0) next.secs = st.secs - 1;
+      if (tick % 12 === 0) { next.count = st.count + 1; next.nowIdx = 1 - st.nowIdx; }
+      if (next.secs !== undefined && next.secs <= 0) { clearInterval(this.timer); next.secs = 0; next.running = false; }
+      return next;
+    }), 200);
+  }
+  renderVals() {
+    const L = {
+      en: { tune: 'Tune', settings: 'Settings', chords: 'Chords', practise: 'Practice', listening: 'Listening', micOff: 'Mic idle', drills: 'Drills', d1: 'One-minute changes', d1s: 'Two chords, back and forth', d2: 'Progression', d2s: 'Chords in time with a metronome', d3: 'Strumming', soon: 'Coming later',
+        pairs: 'Chord pairs · best', clean: 'clean changes', best: 'Best', ahead: 'ahead of pace', behind: 'to beat it', now: 'NOW', next: 'NEXT',
+        tip: 'Each clean chord the mic hears counts as a change. Hands on the guitar, no clicking.', live: 'Live', liveOn: 'Listening', liveOff: 'Paused',
+        history: 'Last 7 sessions', countIn: 'Count-in', countSub: 'Get your first chord ready', timeUp: 'Time’s up', newBest: 'New best', newBestBody: 'You beat your best by ', newBestEnd: '. Saved for this pair.', noBest: 'Best stays at ', noBestEnd: '. Every session counts towards your streak.', nextPair: 'Next pair', firstBest: 'Your first best for this pair. Come back tomorrow to start a streak.', emptyTitle: 'No sessions yet', emptyBody: 'Your last 7 sessions show up here.', streakStart: 'Start today', keys: 'Space start/pause · ↑ ↓ tempo · ? all shortcuts', changesWord: 'changes', weekAgo: '7 sessions ago', today: 'Today', streak: 'Streak', days: 'days', metronome: 'Metronome', slower: 'Slower', faster: 'Faster',
+        start: 'Start 60 seconds', resume: 'Resume', pause: 'Pause', again: 'Go again', index: 'Index', middle: 'Middle', ring: 'Ring', pinky: 'Pinky' },
+      tr: { tune: 'Akort', settings: 'Ayarlar', chords: 'Akorlar', practise: 'Antrenman', listening: 'Dinliyor', micOff: 'Mikrofon beklemede', drills: 'Çalışmalar', d1: '1 dakika değişim', d1s: 'İki akor arasında gidip gel', d2: 'Akor dizisi', d2s: 'Metronomla, zamanında akorlar', d3: 'Ritim', soon: 'Yakında',
+        pairs: 'Akor çiftleri · rekor', clean: 'temiz geçiş', best: 'Rekor', ahead: 'tempodan önde', behind: 'rekor için', now: 'ŞİMDİ', next: 'SIRADAKİ',
+        tip: 'Mikrofonun duyduğu her temiz akor bir geçiş sayılır. Ellerin gitarda kalsın, tıklamaya gerek yok.', live: 'Canlı', liveOn: 'Dinliyor', liveOff: 'Duraklatıldı',
+        history: 'Son 7 çalışma', countIn: 'Geri sayım', countSub: 'İlk akorunu hazırla', timeUp: 'Süre doldu', newBest: 'Yeni rekor', newBestBody: 'Rekorunu şu kadar geçtin: ', newBestEnd: '. Bu çift için kaydedildi.', noBest: 'Rekor hâlâ ', noBestEnd: '. Her çalışma serine sayılır.', nextPair: 'Sonraki çift', firstBest: 'Bu çift için ilk rekorun. Seriye başlamak için yarın tekrar gel.', emptyTitle: 'Henüz çalışma yok', emptyBody: 'Son 7 çalışman burada görünür.', streakStart: 'Bugün başla', keys: 'Boşluk başlat/duraklat · ↑ ↓ tempo · ? tüm kısayollar', changesWord: 'geçiş', weekAgo: '7 çalışma önce', today: 'Bugün', streak: 'Seri', days: 'gün', metronome: 'Metronom', slower: 'Yavaşlat', faster: 'Hızlandır',
+        start: '60 saniye başlat', resume: 'Devam et', pause: 'Duraklat', again: 'Tekrar başla', index: 'İşaret', middle: 'Orta', ring: 'Yüzük', pinky: 'Serçe' }
+    };
+    const lang = this.state.lang, t = L[lang];
+    const CH = {
+      A: { en: 'A major', tr: 'La majör', fr: [-1, 0, 2, 2, 2, 0], fi: [0, 0, 1, 2, 3, 0] },
+      D: { en: 'D major', tr: 'Re majör', fr: [-1, -1, 0, 2, 3, 2], fi: [0, 0, 0, 1, 3, 2] },
+      E: { en: 'E major', tr: 'Mi majör', fr: [0, 2, 2, 1, 0, 0], fi: [0, 2, 3, 1, 0, 0] },
+      Am: { en: 'A minor', tr: 'La minör', fr: [-1, 0, 2, 2, 1, 0], fi: [0, 0, 2, 3, 1, 0] },
+      C: { en: 'C major', tr: 'Do majör', fr: [-1, 3, 2, 0, 1, 0], fi: [0, 3, 2, 0, 1, 0] },
+      G: { en: 'G major', tr: 'Sol majör', fr: [3, 2, 0, 0, 0, 3], fi: [2, 1, 0, 0, 0, 3] },
+      Em: { en: 'E minor', tr: 'Mi minör', fr: [0, 2, 2, 0, 0, 0], fi: [0, 2, 3, 0, 0, 0] }
+    };
+    const P = [['A', 'D', 31], ['E', 'Am', 24], ['G', 'Em', 19], ['Am', 'C', 16], ['C', 'G', 12]];
+    const FC = { 1: '#7DB3E8', 2: '#E3C25B', 3: '#D98BB5', 4: '#8F74D6' };
+    const FN = { 1: t.index, 2: t.middle, 3: t.ring, 4: t.pinky };
+    const SN = ['E', 'A', 'D', 'G', 'B', 'e'], TH = [4, 3.4, 2.8, 2.4, 1.8, 1.4], order = [5, 4, 3, 2, 1, 0];
+    const st = this.state, pr = P[st.pair];
+    const nowName = pr[st.nowIdx], nextName = pr[1 - st.nowIdx];
+    const neck = (ch) => order.map((s, k) => {
+      const f = ch.fr[s];
+      return {
+        label: (6 - s) + ' ' + SN[s], radius: k === 0 ? '8px 8px 0 0' : (k === 5 ? '0 0 8px 8px' : '0'),
+        thick: TH[s], thickOff: -TH[s] / 2, strColor: f < 0 ? '#4E4740' : '#B8B2A6',
+        cells: [0, 1, 2, 3, 4].map((n) => ({
+          flex: n === 0 ? '0 0 26px' : '1', wire: n === 0 ? '5px solid #E6DECB' : '2px solid #8A867E',
+          dot: n > 0 && f === n, color: FC[ch.fi[s]], aria: FN[ch.fi[s]],
+          mark: n === 0 && f <= 0, markBg: f === 0 ? '#1C1C1E' : 'transparent', markBorder: f === 0 ? '#EDEBE6' : 'transparent', markText: f < 0 ? '×' : ''
+        }))
+      };
+    });
+    const card = (name, isNow) => ({
+      tag: isNow ? t.now : t.next, name, full: CH[name][lang], rows: neck(CH[name]),
+      bg: isNow ? '#232326' : 'transparent', border: isNow ? '#EDEBE6' : '#2E2E33', op: isNow ? 1 : 0.7, tagColor: isNow ? '#9AD1AC' : '#A09E98'
+    });
+    const phase = st.tick % 12, env = st.running ? Math.exp(-phase / 5) : 0;
+    const nowCh = CH[nowName];
+    const liveRows = order.map((s, k) => {
+      const f = nowCh.fr[s], lv = f < 0 ? 0 : 0.95 * env * (0.92 + 0.08 * Math.sin(st.tick * 1.7 + s)), on = lv >= 0.3, th = Math.max(1, TH[s] * 0.55);
+      return {
+        label: (6 - s) + ' ' + SN[s], radius: k === 0 ? '8px 8px 0 0' : (k === 5 ? '0 0 8px 8px' : '0'),
+        thick: th, thickOff: -th / 2, strColor: f < 0 ? '#3A332D' : (on ? '#EDEBE6' : '#8A867E'), meter: Math.round(lv * 100),
+        cells: [0, 1, 2, 3, 4].map((n) => ({
+          flex: n === 0 ? '0 0 22px' : '1', wire: n === 0 ? '4px solid #E6DECB' : '2px solid #8A867E', show: f === n,
+          bg: on ? '#9AD1AC' : 'transparent', border: on ? '#9AD1AC' : '#6E6B66', borderStyle: on ? 'solid' : 'dashed', op: on ? (0.45 + 0.55 * lv).toFixed(2) : 1
+        }))
+      };
+    });
+    const hist = [14, 17, 19, 22, 21, 27, st.count], mx = Math.max(31, ...hist);
+    const done = st.secs <= 0, diff = pr[2] - st.count, first = (this.props.firstRun ?? 0) >= 1, isBest = first || st.count > pr[2];
+    const counting = st.cin > 0, cinNum = Math.max(1, 4 - Math.floor((16 - st.cin) / 4));
+    return {
+      t, nowName, pairLabel: pr[0] + ' ↔ ' + pr[1], count: st.count, best: first ? '—' : pr[2],
+      done, notDone: !done, counting, cinNum, cinDots: [4, 3, 2, 1].map((n) => ({ bg: n >= cinNum ? '#EDEBE6' : 'transparent' })),
+      first, notFirst: !first, streakText: first ? t.streakStart : '4 ' + t.days,
+      sumTitle: isBest ? t.newBest : t.timeUp, sumColor: isBest ? '#9AD1AC' : '#EDEBE6',
+      sumBody: first ? t.firstBest : (isBest ? t.newBestBody + (st.count - pr[2]) + t.newBestEnd : t.noBest + pr[2] + t.noBestEnd),
+      nextPair: () => { clearInterval(this.timer); this.setState({ pair: (st.pair + 1) % P.length, running: false, tick: 0, count: 0, secs: 60, nowIdx: 0 }); },
+      clock: '0:' + String(st.secs).padStart(2, '0'), progress: Math.round(100 * (60 - st.secs) / 60),
+      diffLabel: first ? '' : (diff > 0 ? diff + ' ' + t.behind : t.ahead),
+      cards: [card(nowName, true), card(nextName, false)], liveRows,
+      history: hist.map((v, k) => ({ h: Math.round(8 + 56 * v / mx), color: k === 6 ? '#EDEBE6' : '#3A3A40' })),
+      pairs: P.map((p, k) => ({ label: p[0] + ' ↔ ' + p[1], best: p[2], on: k === st.pair ? 'true' : 'false', bg: k === st.pair ? '#2E2E33' : 'transparent',
+        pick: () => { clearInterval(this.timer); this.setState({ pair: k, running: false, tick: 0, count: 0, secs: 60, nowIdx: 0 }); } })).map((x) => first ? { ...x, best: '—' } : x),
+      running: st.running, notRunning: !st.running,
+      cta: st.running ? t.pause : (done ? t.again : (st.secs < 60 ? t.resume : t.start)),
+      toggle: () => this.toggle(),
+      liveLabel: st.running ? t.liveOn : t.liveOff, liveFg: st.running ? '#9AD1AC' : '#A09E98', pulse: st.running ? (st.tick % 8 < 4 ? 1 : 0.35) : 1,
+      micDot: st.running ? '#9AD1AC' : '#6E6B66', micLabel: st.running ? t.listening : t.micOff,
+      bpm: st.bpm, bpmDown: () => this.setState({ bpm: Math.max(40, st.bpm - 5) }), bpmUp: () => this.setState({ bpm: Math.min(160, st.bpm + 5) }),
+      enOn: lang === 'en' ? 'true' : 'false', trOn: lang === 'tr' ? 'true' : 'false',
+      enBg: lang === 'en' ? '#2E2E33' : 'transparent', trBg: lang === 'tr' ? '#2E2E33' : 'transparent',
+      setEn: () => this.setState({ lang: 'en' }), setTr: () => this.setState({ lang: 'tr' })
+    };
+  }
+}
+</script>
+</body>
+</html>

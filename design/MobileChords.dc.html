@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mobile Chords</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#A09E98;text-decoration:none}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #121212; color: #EDEBE6; font-family: Geist, system-ui, sans-serif; display: flex; flex-direction: column">
+  <header style="height: 56px; box-sizing: border-box; padding: 0 16px; display: flex; align-items: center; justify-content: space-between">
+    <div style="font-weight: 700; font-size: 18px; letter-spacing: -0.03em">oscillo</div>
+    <div style="display: flex; align-items: center; gap: 6px">
+      <div style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: #C4C1BA"><span style="width: 8px; height: 8px; border-radius: 99px; background: #9AD1AC"></span>{{t.listening}}</div>
+      <div role="group" aria-label="Language" style="display: flex; padding: 3px; border-radius: 10px; background: #1C1C1E">
+        <button onClick="{{setEn}}" aria-pressed="{{enOn}}" style="min-width: 44px; min-height: 36px; border: 0; padding: 5px 8px; border-radius: 7px; font-size: 12px; font-weight: 600; background: {{enBg}}; color: #EDEBE6">EN</button>
+        <button onClick="{{setTr}}" aria-pressed="{{trOn}}" style="min-width: 44px; min-height: 36px; border: 0; padding: 5px 8px; border-radius: 7px; font-size: 12px; font-weight: 600; background: {{trBg}}; color: #EDEBE6">TR</button>
+      </div>
+      <a href="MobileSettings.dc.html" aria-label="{{t.settings}}" style="width: 44px; height: 44px; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: #C4C1BA"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></a>
+    </div>
+  </header>
+
+  <div style="flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px">
+    <div style="padding: 0 16px; display: flex; align-items: center; justify-content: space-between">
+      <div style="display: flex; align-items: baseline; gap: 10px">
+        <div style="font-size: 44px; font-weight: 600; letter-spacing: -0.04em; line-height: 1">{{name}}</div>
+        <div style="display: flex; flex-direction: column">
+          <span style="font-size: 14px; font-weight: 500">{{full}}</span>
+          <span style="font-family: 'Geist Mono', monospace; font-size: 12px; color: #A09E98">{{notesText}}</span>
+        </div>
+      </div>
+      <div style="display: flex; gap: 6px">
+        <button onClick="{{prev}}" aria-label="{{t.prevAria}}" style="width: 44px; height: 44px; border-radius: 99px; border: 1px solid #8A867E; background: transparent; color: #EDEBE6; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+        <button onClick="{{next}}" aria-label="{{t.nextAria}}" style="width: 44px; height: 44px; border-radius: 99px; border: 1px solid #8A867E; background: transparent; color: #EDEBE6; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+      </div>
+    </div>
+    <div style="padding: 0 16px"><sc-if value="{{hasAlt}}" hint-placeholder-val="{{ false }}"><div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap"><span style="font-size: 13px; color: #A09E98">{{t.fingering}}</span><div role="radiogroup" aria-label="{{t.fingering}}" style="display: flex; padding: 3px; border-radius: 10px; background: #26262A"><sc-for list="{{variants}}" as="v" hint-placeholder-count="2"><button role="radio" aria-checked="{{v.on}}" onClick="{{v.pick}}" style="min-height: 36px; min-width: 44px; padding: 0 12px; border: 0; border-radius: 8px; background: {{v.bg}}; color: {{v.fg}}; font-family: 'Geist Mono', monospace; font-size: 12px; font-weight: 600">{{v.label}}</button></sc-for></div></div></sc-if></div>
+
+    <div style="display: flex; gap: 6px; overflow-x: auto; padding: 0 16px">
+      <sc-for list="{{openList}}" as="c" hint-placeholder-count="8">
+        <button onClick="{{c.pick}}" aria-pressed="{{c.on}}" style="flex-shrink: 0; min-width: 48px; height: 40px; padding: 0 12px; border-radius: 99px; border: 0; background: {{c.bg}}; color: {{c.fg}}; font-weight: 600; font-size: 15px">{{c.name}}</button>
+      </sc-for>
+      <sc-for list="{{powerList}}" as="c" hint-placeholder-count="2">
+        <button onClick="{{c.pick}}" aria-pressed="{{c.on}}" style="flex-shrink: 0; min-width: 48px; height: 40px; padding: 0 12px; border-radius: 99px; border: 0; background: {{c.bg}}; color: {{c.fg}}; font-weight: 600; font-size: 15px">{{c.name}}</button>
+      </sc-for>
+    </div>
+
+    <div style="margin: 0 16px; padding: 12px; border-radius: 20px; background: #1C1C1E; display: flex; flex-direction: column">
+      <div style="display: flex; height: 18px; font-family: 'Geist Mono', monospace; font-size: 11px; color: #A09E98">
+        <div style="width: 40px"></div>
+        <div style="width: 30px; text-align: center">{{t.nut}}</div>
+        <sc-for list="{{fretLabels}}" as="fl" hint-placeholder-count="4"><div style="flex: 1; text-align: center">{{fl.label}}</div></sc-for>
+      </div>
+      <sc-for list="{{rows}}" as="r" hint-placeholder-count="6">
+        <div style="display: flex; align-items: stretch; height: 32px">
+          <div style="width: 40px; display: flex; align-items: center; font-size: 15px; font-weight: 600"><span style="font-family: 'Geist Mono', monospace; font-size: 12px; font-weight: 500; color: #A09E98; margin-right: 4px">{{r.num}}</span>{{r.name}}</div>
+          <div style="flex: 1; position: relative; display: flex; background: #2B221C; border-radius: {{r.radius}}">
+            <div style="position: absolute; left: 0; right: 0; top: 50%; height: {{r.thick}}px; margin-top: {{r.thickOff}}px; background: {{r.strColor}}"></div>
+            <div style="width: 30px; border-right: 5px solid #E6DECB; position: relative; display: flex; align-items: center; justify-content: center">
+              <span style="position: relative; width: 20px; height: 20px; border-radius: 99px; background: {{r.nutBg}}; border: 2px solid {{r.nutBorder}}; box-sizing: border-box; color: {{r.nutFg}}; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{r.nutMark}}</span>
+            </div>
+            <sc-for list="{{r.cells}}" as="cell" hint-placeholder-count="4">
+              <div style="flex: 1; border-right: 2px solid #8A867E; position: relative; display: flex; align-items: center; justify-content: center">
+                <sc-if value="{{cell.dot}}" hint-placeholder-val="{{ false }}">
+                  <span role="img" aria-label="{{cell.aria}}" style="position: relative; width: 26px; height: 26px; border-radius: 99px; background: {{cell.color}}; border: 2px solid #121212; box-sizing: border-box; color: #121212; font-family: 'Geist Mono', monospace; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{cell.num}}</span>
+                </sc-if>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </sc-for>
+      <div style="display: flex; align-items: center; gap: 12px; margin-top: 10px">
+        <svg width="44" height="66" viewBox="0 0 100 150" role="img" aria-label="{{t.handAria}}" style="flex-shrink: 0">
+          <defs>
+            <linearGradient id="skinM" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#4A4A52"></stop>
+              <stop offset="1" stop-color="#303036"></stop>
+            </linearGradient>
+          </defs>
+          <path d="M38 148 C36 132 30 120 22 110 C14 100 6 86 5 76 C4 68 10 64 15 66 C20 68 24 76 28 84 C31 89 34 88 35 82 L35.5 30 C35.5 22 48.5 22 48.5 30 L49 64 C49.5 67 50 67 50.2 64 L50.5 21 C50.5 12 65 12 65 21 L65 63 C65.3 66 66 66 66.3 63 L66.5 28 C66.5 20 80 20 80 28 L80 69 C80.3 72 81 72 81.3 69 L81.5 49 C81.5 41 93.5 41 93.5 49 L94 80 C95 96 92 116 86 128 C83 136 81 142 80 148 Z" fill="url(#skinM)" stroke="#A09E98" stroke-width="1.5" stroke-linejoin="round"></path>
+          <g fill="none" stroke="#24242A" stroke-width="1.2" stroke-linecap="round">
+            <path d="M37 44 L47 44 M37 56 L47 56"></path>
+            <path d="M52 36 L63 36 M52 50 L63 50"></path>
+            <path d="M68 42 L78 42 M68 55 L78 55"></path>
+            <path d="M83 60 L92 60 M83 70 L92 70"></path>
+            <path d="M92 92 C80 88 66 88 54 83"></path>
+            <path d="M34 93 C50 96 66 100 82 104"></path>
+            <path d="M36 87 C40 104 44 122 49 140"></path>
+            <path d="M13 80 C17 83 21 88 23 94"></path>
+          </g>
+          <circle cx="42" cy="30" r="5.5" fill="#7DB3E8"></circle>
+          <circle cx="57.75" cy="21" r="6" fill="#E3C25B"></circle>
+          <circle cx="73.25" cy="28" r="5.8" fill="#D98BB5"></circle>
+          <circle cx="87.5" cy="49" r="5.2" fill="#8F74D6"></circle>
+        </svg>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 12px; font-size: 13px; font-weight: 500">
+          <span style="display: flex; align-items: center; gap: 6px"><span style="width: 12px; height: 12px; border-radius: 99px; background: #7DB3E8"></span>{{t.index}}</span>
+          <span style="display: flex; align-items: center; gap: 6px"><span style="width: 12px; height: 12px; border-radius: 99px; background: #E3C25B"></span>{{t.middle}}</span>
+          <span style="display: flex; align-items: center; gap: 6px"><span style="width: 12px; height: 12px; border-radius: 99px; background: #D98BB5"></span>{{t.ring}}</span>
+          <span style="display: flex; align-items: center; gap: 6px"><span style="width: 12px; height: 12px; border-radius: 99px; background: #8F74D6"></span>{{t.pinky}}</span>
+          <span style="grid-column: span 2; font-size: 12px; font-weight: 400; color: #A09E98">○ {{t.openStr}} · × {{t.mute}} · <button onClick="{{fnumToggle}}" aria-pressed="{{fnumPressed}}" style="border: 0; padding: 0; background: none; color: #EDEBE6; font-size: 12px; text-decoration: underline">{{fnumLabel}}</button></span>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin: 0 16px; padding: 12px; border-radius: 20px; background: #1C1C1E; display: flex; flex-direction: column; gap: 8px">
+      <div style="display: flex; align-items: center; justify-content: space-between">
+        <div style="font-size: 12px; color: #A09E98">{{t.live}}</div>
+        <div style="display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: {{liveFg}}"><span style="width: 8px; height: 8px; border-radius: 99px; background: {{liveFg}}; opacity: {{pulse}}"></span>{{liveLabel}}</div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 1px">
+        <sc-for list="{{liveRows}}" as="lr" hint-placeholder-count="6">
+          <div style="display: flex; align-items: center; height: 15px; gap: 8px; margin: 0 -4px; padding: 0 4px; border-radius: 4px; background: {{lr.rowBg}}">
+            <span style="width: 28px; font-family: 'Geist Mono', monospace; font-size: 10px; color: {{lr.labelFg}}; font-weight: {{lr.labelWeight}}">{{lr.label}}</span>
+            <div style="flex: 1; height: 100%; position: relative; display: flex; background: #2B221C; border-radius: {{lr.radius}}">
+              <div style="position: absolute; left: 0; right: 0; top: 50%; height: {{lr.thick}}px; margin-top: {{lr.thickOff}}px; background: {{lr.strColor}}"></div>
+              <sc-for list="{{lr.cells}}" as="c" hint-placeholder-count="5">
+                <div style="flex: {{c.flex}}; border-right: {{c.wire}}; position: relative; display: flex; align-items: center; justify-content: center">
+                  <sc-if value="{{c.show}}" hint-placeholder-val="{{ false }}">
+                    <span style="position: relative; width: 12px; height: 12px; border-radius: 99px; box-sizing: border-box; background: {{c.bg}}; border: 2px {{c.borderStyle}} {{c.border}}; opacity: {{c.op}}; color: {{c.markFg}}; font-size: 8px; font-weight: 700; line-height: 1; display: flex; align-items: center; justify-content: center">{{c.mark}}</span>
+                  </sc-if>
+                </div>
+              </sc-for>
+            </div>
+            <div style="width: 28px; height: 5px; border-radius: 99px; background: #2E2E33; overflow: hidden"><div style="width: {{lr.meter}}%; height: 100%; background: {{lr.meterColor}}"></div></div>
+          </div>
+        </sc-for>
+      </div>
+      <div style="font-size: 13px; font-weight: 600; color: {{msgFg}}">{{msgTitle}}</div>
+      <sc-if value="{{showScope}}" hint-placeholder-val="{{ true }}"><div style="font-family: 'Geist Mono', monospace; font-size: 11px; color: #A09E98; margin-top: -6px">{{scopeLine}} · <span style="color: #EDEBE6">≈</span> {{t.lgShadow}}</div></sc-if>
+      <div style="display: flex; align-items: center; gap: 12px">
+        <div style="display: flex; align-items: baseline; gap: 6px; min-width: 88px"><span style="font-size: 28px; font-weight: 600; letter-spacing: -0.03em">{{score}}</span><span style="font-size: 12px; color: {{scoreFg}}">{{scoreWord}}</span></div>
+        <button onClick="{{sbsToggle}}" aria-label="{{sbsLabel}}" style="flex-shrink: 0; width: 44px; height: 44px; border-radius: 12px; border: 1px solid {{sbsBorder}}; background: transparent; color: #EDEBE6; font-family: 'Geist Mono', monospace; font-size: 11px; font-weight: 700; line-height: 1.1">1·6</button>
+        <button onClick="{{toggle}}" style="flex: 1; min-height: 44px; border: 0; border-radius: 12px; background: #EDEBE6; color: #121212; font-size: 14px; font-weight: 600">{{cta}}</button>
+      </div>
+    </div>
+  </div>
+
+  <nav aria-label="Main" style="height: 76px; box-sizing: border-box; padding: 8px 16px 18px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; border-top: 1px solid #26262A; margin-top: 12px">
+    <a href="MobileTuner.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 12px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 3v7a3 3 0 0 0 6 0V3M12 13v8"/></svg>{{t.tune}}</a>
+    <a href="MobileChords.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #EDEBE6; font-size: 12px; font-weight: 600"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 3v18M14 3v18"/></svg>{{t.chords}}</a>
+    <a href="MobilePractice.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 12px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg>{{t.practise}}</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"scenario":{"editor":"range","default":0,"min":0,"max":3,"step":1,"unit":" (0 muted · 1 clean · 2 extra string · 3 wrong chord)"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { i: 5, lang: 'en', listening: true, tick: 3, mode: 'strum', sbsTick: 0, fnum: false, alt: false }; }
+  componentDidMount() { if (this.state.listening) this.startTimer(); }
+  componentWillUnmount() { clearInterval(this.timer); }
+  startTimer() { clearInterval(this.timer); this.timer = setInterval(() => this.setState((st) => ({ tick: st.tick + 1, sbsTick: st.mode === 'sbs' ? st.sbsTick + 1 : st.sbsTick })), 120); }
+  startSbs() { this.setState({ mode: 'sbs', sbsTick: 0, listening: true, tick: 0 }); this.startTimer(); }
+  toggleListen() {
+    if (this.state.listening) { clearInterval(this.timer); this.setState({ listening: false, tick: 0, mode: 'strum' }); }
+    else { this.setState({ listening: true, tick: 0 }); this.startTimer(); }
+  }
+  renderVals() {
+    const L = {
+      en: { tune: 'Tune', settings: 'Settings', chords: 'Chords', practise: 'Practice', listening: 'Listening', open: 'Open chords', power: 'Power chords', barre: 'Barre chords (F, Bm…) unlock once you hit 80% on open chords.',
+        prevAria: 'Previous chord', nextAria: 'Next chord', orientAria: 'String order', player: 'Player view', tab: 'Tab order', stringCol: 'String', nut: 'nut', resultCol: 'Your strum',
+        thickest: 'thickest', thinnest: 'thinnest', ringing: '✓ Ringing', muted: '! Muted', skip: '× Don’t play', waiting: '—',
+        orient: 'Thinnest string on top, thickest at the bottom, as the guitar faces you.', fingers: '', handAria: 'Left hand, palm towards you, thumb on the left: index blue, middle yellow, ring pink, pinky purple', index: 'Index', middle: 'Middle', ring: 'Ring', pinky: 'Pinky', handNote: 'Your fretting hand, palm towards you. Each dot on the neck is the matching fingertip.', fretWord: 'Fret', openStr: 'play open', mute: 'don’t play',
+        match: 'Match', live: 'Live · what I hear', liveOn: 'Listening', liveOff: 'Not listening',  clean: 'Clean', almost: 'Almost', notYet: 'Not played yet',
+        stringWord: 'String', mutedTitle: ' sounds muted', mutedBody: 'Press closer to the fret wire and arch your finger so it doesn’t touch the string below.', cleanTitle: 'Every string rings', cleanBody: 'Move on to the next chord.', waitTitle: 'Ready when you are', waitBody: 'Press Start listening, then strum the chord.', againTitle: 'Strum again', againBody: 'I’m listening. Every string lights up as it rings.', listen: 'Start listening', stop: 'Stop listening', fingering: 'Fingering', altHint: '3-2-4 frees your index finger and makes G ↔ C easier.', keys: 'Space start/stop · ← → change chord · S string by string', shadowed: 'Can’t check in a strum', likely: 'Probably ringing', scope: ' of ', scopeEnd: ' checkable strings', scopeSbs: ' strings, checked one by one', silentTitle: ' should stay silent', silentBody: 'Skip it when you strum, or rest a fingertip on it.', wrongTitle: 'That sounds like a different chord', wrongBody: 'Check each finger against the neck, then strum again.', wrongWord: 'Wrong chord', shadowNote: ' an octave or two up. The mic can’t separate them in a strum.', sbsBtn: 'Check string by string', sbsBack: 'Back to strum check', sbsPrompt: 'Pick string ', sbsPrompt2: ' and let it ring.', sbsStep: 'String ', sbsOf: ' of ', sbsDoneOk: 'Every string rings', sbsDoneBody: 'All strings checked one by one.', lgRing: 'ringing', lgWeak: 'muted', lgWait: 'not heard', lgShadow: 'can’t check in a strum', fnumOn: 'Hide finger numbers', fnumOff: 'Show finger numbers' },
+      tr: { tune: 'Akort', settings: 'Ayarlar', chords: 'Akorlar', practise: 'Antrenman', listening: 'Dinliyor', open: 'Açık akorlar', power: 'Power akorlar', barre: 'Barre akorlar (F, Bm…) açık akorlarda %80’e ulaşınca açılır.',
+        prevAria: 'Önceki akor', nextAria: 'Sonraki akor', orientAria: 'Tel sırası', player: 'Çalan gözüyle', tab: 'Tab sırası', stringCol: 'Tel', nut: 'eşik', resultCol: 'Senin vuruşun',
+        thickest: 'en kalın', thinnest: 'en ince', ringing: '✓ Çınlıyor', muted: '! Boğuk', skip: '× Çalma', waiting: '—',
+        orient: 'En ince tel üstte, en kalın tel altta, gitar sana dönükken gördüğün gibi.', fingers: '', handAria: 'Sol el, avuç sana dönük, başparmak solda: işaret mavi, orta sarı, yüzük pembe, serçe mor', index: 'İşaret', middle: 'Orta', ring: 'Yüzük', pinky: 'Serçe', handNote: 'Perde elin, avucun sana dönük. Saptaki her nokta aynı renkli parmak ucu.', fretWord: 'perde', openStr: 'açık çal', mute: 'çalma',
+        match: 'Eşleşme', live: 'Canlı · duyduğum', liveOn: 'Dinliyor', liveOff: 'Dinlemiyor',  clean: 'Temiz', almost: 'Neredeyse', notYet: 'Henüz çalınmadı',
+        stringWord: 'Tel', mutedTitle: ' boğuk duyuluyor', mutedBody: 'Perde teline daha yakın bas, parmağını kavisli tut ki alttaki tele değmesin.', cleanTitle: 'Bütün teller çınlıyor', cleanBody: 'Sıradaki akora geç.', waitTitle: 'Hazır olduğunda', waitBody: 'Dinlemeyi başlat, sonra akoru çal.', againTitle: 'Tekrar vur', againBody: 'Dinliyorum. Her tel çınladıkça yanar.', listen: 'Dinlemeyi başlat', stop: 'Dinlemeyi durdur', fingering: 'Parmak düzeni', altHint: '3-2-4 işaret parmağını boşa çıkarır, G ↔ C geçişini kolaylaştırır.', keys: 'Boşluk başlat/durdur · ← → akor değiştir · S tel tel', shadowed: 'Vuruşta kontrol edilemez', likely: 'Muhtemelen çınlıyor', scope: ' / ', scopeEnd: ' kontrol edilebilen tel', scopeSbs: ' tel, tek tek kontrol edildi', silentTitle: ' çalmamalı', silentBody: 'Vururken atla ya da bir parmak ucuyla sustur.', wrongTitle: 'Bu başka bir akor gibi duyuluyor', wrongBody: 'Parmaklarını saptakiyle karşılaştır, sonra tekrar vur.', wrongWord: 'Yanlış akor', shadowNote: 'alttaki bir notayı bir ya da iki oktav yukarıda tekrarlıyor. Mikrofon bunu vuruşta ayıramaz.', sbsBtn: 'Tel tel kontrol et', sbsBack: 'Vuruş kontrolüne dön', sbsPrompt: '', sbsPrompt2: ' telini çal, çınlasın.', sbsStep: '', sbsOf: ' / ', sbsDoneOk: 'Bütün teller çınlıyor', sbsDoneBody: 'Her tel tek tek kontrol edildi.', lgRing: 'çınlıyor', lgWeak: 'boğuk', lgWait: 'duyulmadı', lgShadow: 'vuruşta kontrol edilemez', fnumOn: 'Parmak numaralarını gizle', fnumOff: 'Parmak numaralarını göster' }
+    };
+    const lang = this.state.lang, t = L[lang];
+    const C = [
+      { n: 'C', en: 'C major', tr: 'Do majör', fr: [-1, 3, 2, 0, 1, 0], fi: [0, 3, 2, 0, 1, 0] },
+      { n: 'D', en: 'D major', tr: 'Re majör', fr: [-1, -1, 0, 2, 3, 2], fi: [0, 0, 0, 1, 3, 2] },
+      { n: 'E', en: 'E major', tr: 'Mi majör', fr: [0, 2, 2, 1, 0, 0], fi: [0, 2, 3, 1, 0, 0] },
+      { n: 'G', en: 'G major', tr: 'Sol majör', fr: [3, 2, 0, 0, 0, 3], fi: [2, 1, 0, 0, 0, 3], alt: [3, 2, 0, 0, 0, 4] },
+      { n: 'A', en: 'A major', tr: 'La majör', fr: [-1, 0, 2, 2, 2, 0], fi: [0, 0, 1, 2, 3, 0] },
+      { n: 'Am', en: 'A minor', tr: 'La minör', fr: [-1, 0, 2, 2, 1, 0], fi: [0, 0, 2, 3, 1, 0] },
+      { n: 'Em', en: 'E minor', tr: 'Mi minör', fr: [0, 2, 2, 0, 0, 0], fi: [0, 2, 3, 0, 0, 0] },
+      { n: 'Dm', en: 'D minor', tr: 'Re minör', fr: [-1, -1, 0, 2, 3, 1], fi: [0, 0, 0, 2, 3, 1] },
+      { n: 'E5', en: 'E power chord', tr: 'Mi power akor', fr: [0, 2, 2, -1, -1, -1], fi: [0, 1, 2, 0, 0, 0] },
+      { n: 'A5', en: 'A power chord', tr: 'La power akor', fr: [-1, 0, 2, 2, -1, -1], fi: [0, 0, 1, 2, 0, 0] }
+    ];
+    const N = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+    const OPEN = [40, 45, 50, 55, 59, 64], SN = ['E', 'A', 'D', 'G', 'B', 'e'], TH = [5, 4, 3.4, 2.8, 2, 1.6];
+    const i = this.state.i, listening = this.state.listening, tick = this.state.tick, ch0 = C[i], useAlt = this.state.alt && !!ch0.alt, ch = useAlt ? { ...ch0, fi: ch0.alt } : ch0;
+    const sc = Math.max(0, Math.min(3, Math.round(this.props.scenario ?? 0))), sbs = this.state.mode === 'sbs';
+    const phase = tick % 22, env = Math.exp(-phase / 9), fresh = listening && env >= 0.25;
+    const played = ch.fr.map((f, s) => f >= 0 ? s : -1).filter((s) => s >= 0);
+    const midi = (s) => OPEN[s] + Math.max(0, ch.fr[s]);
+    const hides = (m, below) => below.some((t2) => [12, 19, 24].includes(m - midi(t2)));
+    const shadowedSet = played.filter((s) => hides(midi(s), played.filter((t2) => t2 < s && midi(t2) < midi(s))));
+    const checkable = played.filter((s) => !shadowedSet.includes(s));
+    const silentCheckable = ch.fr.map((f, s) => f < 0 ? s : -1).filter((s) => s >= 0 && !hides(OPEN[s], played.filter((t2) => midi(t2) < OPEN[s])));
+    const weak = sc === 0 ? checkable[checkable.length - 1] : -1;
+    const extra = sc === 2 && silentCheckable.length ? silentCheckable[0] : -1;
+    const wrong = sc === 3;
+    const pcs = []; played.forEach((s) => { const p = (OPEN[s] + ch.fr[s]) % 12; if (!pcs.includes(p)) pcs.push(p); });
+    const FC = { 1: '#7DB3E8', 2: '#E3C25B', 3: '#D98BB5', 4: '#8F74D6' };
+    const FN = { 1: t.index, 2: t.middle, 3: t.ring, 4: t.pinky };
+    const order = [5, 4, 3, 2, 1, 0];
+    // string-by-string: 16 ticks per string
+    const STEP = 16, sbsIdx = Math.floor(this.state.sbsTick / STEP), sbsDone = sbs && sbsIdx >= played.length;
+    const sbsCur = sbs && !sbsDone ? played[sbsIdx] : -1, sbsEnv = Math.exp(-(this.state.sbsTick % STEP) / 6);
+    const sbsState = (s) => { const k = played.indexOf(s); if (k < 0 || k > sbsIdx || (k === sbsIdx && this.state.sbsTick % STEP < 4)) return 'wait'; return s === weak ? 'weak' : 'ring'; };
+    const strumState = (s) => {
+      if (ch.fr[s] < 0) return s === extra ? 'extra' : 'skip';
+      if (!fresh) return 'wait';
+      if (wrong) return checkable.indexOf(s) === 0 ? 'ring' : (shadowedSet.includes(s) ? 'shadow' : 'wait');
+      if (shadowedSet.includes(s)) return sc === 1 ? 'likely' : 'shadow';
+      return s === weak ? 'weak' : 'ring';
+    };
+    const stateOf = (s) => sbs ? (ch.fr[s] < 0 ? 'skip' : sbsState(s)) : strumState(s);
+    const level = (s) => {
+      if (!listening) return 0;
+      if (sbs) { const k = played.indexOf(s); if (k < 0 || k > sbsIdx) return 0; const e = k === sbsIdx && !sbsDone ? sbsEnv : 0.12; return (s === weak ? 0.15 : 0.9) * e; }
+      const st = strumState(s), e = env * (0.92 + 0.08 * Math.sin(tick * 1.7 + s));
+      return st === 'ring' || st === 'likely' ? 0.95 * e : st === 'shadow' ? 0.5 * e : st === 'weak' ? 0.12 * e : st === 'extra' ? 0.7 * e : 0;
+    };
+    const heard = sbs || fresh;
+    const rows = order.map((s, k) => {
+      const f = ch.fr[s];
+      return {
+        num: 6 - s, name: SN[s], hint: (s === 0 ? t.thickest + ' · ' : (s === 5 ? t.thinnest + ' · ' : '')) + (f >= 0 ? '♪ ' + N[(OPEN[s] + f) % 12] : '–'),
+        rowBg: 'transparent', radius: k === 0 ? '12px 12px 0 0' : (k === 5 ? '0 0 12px 12px' : '0'),
+        thick: TH[s], thickOff: -TH[s] / 2, strColor: f < 0 ? '#4E4740' : '#B8B2A6',
+        nutMark: f < 0 ? '×' : (f === 0 ? '' : ''), nutBg: f === 0 ? '#1C1C1E' : (f < 0 ? '#2B221C' : 'transparent'),
+        nutBorder: f === 0 ? '#EDEBE6' : 'transparent', nutFg: '#A09E98',
+        cells: [1, 2, 3, 4].map((n) => ({ dot: f === n, color: FC[ch.fi[s]], aria: FN[ch.fi[s]], num: this.state.fnum ? String(ch.fi[s]) : '' }))
+      };
+    });
+    const mk = (c, k) => ({ name: c.n, on: k === i ? 'true' : 'false', bg: k === i ? '#EDEBE6' : '#26262A', fg: k === i ? '#121212' : '#EDEBE6',
+      pick: () => this.setState({ i: k, tick: 0, mode: 'strum' }) });
+    const LOOK = {
+      ring: { bg: '#9AD1AC', border: '#9AD1AC', style: 'solid', mark: '' },
+      likely: { bg: 'rgba(154,209,172,0.45)', border: '#A09E98', style: 'dotted', mark: '≈' },
+      shadow: { bg: 'transparent', border: '#A09E98', style: 'dotted', mark: '≈' },
+      weak: { bg: 'transparent', border: '#E39A4F', style: 'solid', mark: '' },
+      wait: { bg: 'transparent', border: '#6E6B66', style: 'dashed', mark: '' },
+      skip: { bg: 'transparent', border: 'transparent', style: 'solid', mark: '' },
+      extra: { bg: 'transparent', border: 'transparent', style: 'solid', mark: '' }
+    };
+    const liveRows = order.map((s, k) => {
+      const f = ch.fr[s], st = stateOf(s), lv = level(s), lk = LOOK[st], th = Math.max(1, TH[s] * 0.6), cur = s === sbsCur;
+      return {
+        label: (6 - s) + ' ' + SN[s], radius: k === 0 ? '8px 8px 0 0' : (k === 5 ? '0 0 8px 8px' : '0'),
+        labelFg: cur ? '#EDEBE6' : '#A09E98', labelWeight: cur ? '700' : '400', rowBg: cur ? '#2E2E33' : 'transparent',
+        thick: th, thickOff: -th / 2, strColor: f < 0 ? (st === 'extra' ? '#E39A4F' : '#3A332D') : (st === 'ring' || st === 'likely' ? '#EDEBE6' : '#8A867E'),
+        meter: Math.round(lv * 100), meterColor: st === 'weak' || st === 'extra' ? '#E39A4F' : (st === 'shadow' ? '#6E6B66' : '#9AD1AC'),
+        cells: [0, 1, 2, 3, 4].map((n) => {
+          const isX = n === 0 && f < 0 && st === 'extra';
+          return {
+            flex: n === 0 ? '0 0 22px' : '1', wire: n === 0 ? '4px solid #E6DECB' : '2px solid #8A867E',
+            show: f === n || isX, bg: isX ? '#3A2717' : lk.bg, border: isX ? '#E39A4F' : lk.border, borderStyle: isX ? 'solid' : lk.style,
+            mark: isX ? '×' : lk.mark, markFg: isX ? '#E39A4F' : '#EDEBE6',
+            op: st === 'ring' ? (0.45 + 0.55 * Math.min(1, lv + 0.3)).toFixed(2) : 1
+          };
+        })
+      };
+    });
+    const name = (s) => (6 - s) + ' (' + SN[s] + ')';
+    let score = null, scopeLine = '';
+    if (sbs) {
+      const done = played.filter((s, k) => k < sbsIdx || sbsDone), ok = done.filter((s) => s !== weak).length;
+      if (done.length) { score = Math.round(100 * ok / played.length); scopeLine = ok + t.scope + played.length + t.scopeSbs; }
+    } else if (listening && tick >= 2) {
+      const ok = wrong ? 1 : checkable.filter((s) => s !== weak).length;
+      score = Math.round(100 * ok / checkable.length);
+      scopeLine = ok + t.scope + checkable.length + t.scopeEnd;
+    }
+    const AMB = { bg: '#3A2717', fg: '#E39A4F' }, GRN = { bg: '#1F3327', fg: '#9AD1AC' }, NEU = { bg: '#26262A', fg: '#EDEBE6' };
+    let msg;
+    if (!listening) msg = { title: t.waitTitle, body: t.waitBody, ...NEU };
+    else if (sbs && !sbsDone) msg = { title: t.sbsStep + (sbsIdx + 1) + t.sbsOf + played.length, body: (lang === 'tr' ? name(sbsCur) + t.sbsPrompt2 : t.sbsPrompt + name(sbsCur) + t.sbsPrompt2), ...NEU };
+    else if (sbs) msg = weak >= 0 ? { title: t.stringWord + ' ' + name(weak) + t.mutedTitle, body: t.mutedBody, ...AMB } : { title: t.sbsDoneOk, body: t.sbsDoneBody, ...GRN };
+    else if (!heard) msg = { title: t.againTitle, body: t.againBody, ...NEU };
+    else if (extra >= 0) msg = { title: t.stringWord + ' ' + name(extra) + t.silentTitle, body: t.silentBody, ...AMB };
+    else if (wrong) msg = { title: t.wrongTitle, body: t.wrongBody, ...AMB };
+    else if (weak >= 0) msg = { title: t.stringWord + ' ' + name(weak) + t.mutedTitle, body: t.mutedBody, ...AMB };
+    else msg = { title: t.cleanTitle, body: t.cleanBody, ...GRN };
+    const shList = shadowedSet.map((s) => 6 - s).sort((a, b) => a - b).join(', '), one = shadowedSet.length === 1;
+    const shadowLine = !sbs && shadowedSet.length ? '≈ ' + (lang === 'tr' ? shList + (one ? '. tel ' : '. teller ') + t.shadowNote : (one ? 'String ' + shList + ' repeats a lower note' : 'Strings ' + shList + ' repeat lower notes') + t.shadowNote) : '';
+    return {
+      fretLabels: [1, 2, 3, 4].map((n) => ({ label: lang === 'tr' ? n + '. ' + t.fretWord : t.fretWord + ' ' + n })),
+      t, rows, liveRows, name: ch.n, full: ch[lang], notesText: pcs.map((p) => N[p]).join(' · '),
+      openList: C.slice(0, 8).map((c, k) => mk(c, k)), powerList: C.slice(8).map((c, k) => mk(c, k + 8)),
+      score: score === null ? '—' : score + '%', scoreFg: score === null ? '#A09E98' : (score >= 90 && !wrong && extra < 0 ? '#9AD1AC' : '#E39A4F'),
+      scoreWord: score === null ? t.notYet : (wrong ? t.wrongWord : (score >= 90 && extra < 0 ? t.clean : t.almost)), scopeLine, showScope: scopeLine !== '',
+      msgTitle: msg.title, msgBody: msg.body, msgBg: msg.bg, msgFg: msg.fg, shadowLine, showShadow: shadowLine !== '',
+      sbsLabel: sbs ? t.sbsBack : t.sbsBtn, sbsToggle: () => sbs ? this.setState({ mode: 'strum', tick: 0 }) : this.startSbs(), sbsBorder: sbs ? '#EDEBE6' : '#8A867E',
+      fnumLabel: this.state.fnum ? t.fnumOn : t.fnumOff, fnumToggle: () => this.setState({ fnum: !this.state.fnum }), fnumPressed: this.state.fnum ? 'true' : 'false',
+      cta: listening ? t.stop : t.listen, listening, notListening: !listening,
+      liveLabel: listening ? t.liveOn : t.liveOff, liveFg: listening ? '#9AD1AC' : '#A09E98', pulse: listening ? (tick % 8 < 4 ? 1 : 0.35) : 1,
+      toggle: () => this.toggleListen(),
+      prev: () => this.setState({ i: (i + C.length - 1) % C.length, tick: 0, mode: 'strum' }),
+      next: () => this.setState({ i: (i + 1) % C.length, tick: 0, mode: 'strum' }),
+      orientNote: t.orient, hasAlt: !!ch0.alt,
+      variants: [['2 · 1 · 3', false], ['3 · 2 · 4', true]].map(([label, v]) => ({ label, on: this.state.alt === v ? 'true' : 'false', bg: this.state.alt === v ? '#EDEBE6' : 'transparent', fg: this.state.alt === v ? '#121212' : '#EDEBE6', pick: () => this.setState({ alt: v }) })),
+      enOn: lang === 'en' ? 'true' : 'false', trOn: lang === 'tr' ? 'true' : 'false',
+      enBg: lang === 'en' ? '#2E2E33' : 'transparent', trBg: lang === 'tr' ? '#2E2E33' : 'transparent',
+      setEn: () => this.setState({ lang: 'en' }), setTr: () => this.setState({ lang: 'tr' })
+    };
+  }
+}
+</script>
+</body>
+</html>

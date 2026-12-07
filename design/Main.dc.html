@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Brainstorm and UX Flow</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#EDEBE6}a:hover{color:#A09E98}
+</style>
+</helmet>
+<div style="width: 1440px; box-sizing: border-box; padding: 72px 80px; background: #121212; color: #EDEBE6; font-family: Geist, system-ui, sans-serif; display: flex; flex-direction: column; gap: 48px">
+
+  <header style="display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 24px; align-items: end">
+    <div style="grid-column: span 8; display: flex; flex-direction: column; gap: 16px">
+      <div style="font-family: 'Geist Mono', monospace; font-size: 13px; letter-spacing: 0.08em; color: #A09E98">OSCILLO — DESIGN DIRECTION v2</div>
+      <h1 style="margin: 0; font-size: 72px; line-height: 0.98; font-weight: 600; letter-spacing: -0.035em">Show the guitar, not a dashboard.</h1>
+      <p style="margin: 0; font-size: 19px; line-height: 1.5; color: #C4C1BA; max-width: 760px">Every screen mirrors the instrument in your hands: the headstock when you tune, the neck when you play a chord. Dark only, matte charcoal surfaces, warm off-white type, one soft green for "right" and one amber for "not yet". No glow, no neon, no light theme.</p>
+    </div>
+    <div style="grid-column: span 4; display: flex; flex-direction: column; gap: 10px">
+      <div style="display: flex; justify-content: space-between; padding: 14px 0; border-top: 1px solid #3A3A40; font-size: 15px"><span style="color: #A09E98">Users</span><span style="font-weight: 500">Beginner electric guitarists</span></div>
+      <div style="display: flex; justify-content: space-between; padding: 14px 0; border-top: 1px solid #3A3A40; font-size: 15px"><span style="color: #A09E98">Languages</span><span style="font-weight: 500">English (default) · Türkçe</span></div>
+      <div style="display: flex; justify-content: space-between; padding: 14px 0; border-top: 1px solid #3A3A40; border-bottom: 1px solid #3A3A40; font-size: 15px"><span style="color: #A09E98">Hosting</span><span style="font-weight: 500">GitHub Pages, static, HTTPS</span></div>
+    </div>
+  </header>
+
+  <section style="display: flex; flex-direction: column; gap: 20px">
+    <h2 style="margin: 0; font-size: 28px; font-weight: 600; letter-spacing: -0.02em">Three ideas that set it apart</h2>
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px">
+      <div style="padding: 28px; border-radius: 20px; background: #1C1C1E; display: flex; flex-direction: column; gap: 14px">
+        <div style="font-family: 'Geist Mono', monospace; font-size: 13px; color: #A09E98">01 · TUNE</div>
+        <h3 style="margin: 0; font-size: 24px; font-weight: 600; letter-spacing: -0.02em">Headstock view</h3>
+        <p style="margin: 0; font-size: 16px; line-height: 1.55; color: #C4C1BA">The tuner draws a realistic headstock, pegs on the left, and lights up the exact peg to turn, with an arrow for which way. Beginners stop asking "which knob?". Version 1 draws a 6-in-line headstock; 3+3 (Les Paul style) comes later.</p>
+      </div>
+      <div style="padding: 28px; border-radius: 20px; background: #1C1C1E; display: flex; flex-direction: column; gap: 14px">
+        <div style="font-family: 'Geist Mono', monospace; font-size: 13px; color: #A09E98">02 · PLAY</div>
+        <h3 style="margin: 0; font-size: 24px; font-weight: 600; letter-spacing: -0.02em">Labelled neck, string by string</h3>
+        <p style="margin: 0; font-size: 16px; line-height: 1.55; color: #C4C1BA">Chords are shown on a horizontal neck, one row per string, each named on the left (6 · E, thickest) and graded in a live panel after you strum: ringing, muted, "don't play", or "can't check in a strum" when a string hides under another string's harmonic. "Check string by string" verifies every string. Thinnest string on top, thickest at the bottom, as the guitar faces you.</p>
+      </div>
+      <div style="padding: 28px; border-radius: 20px; background: #1C1C1E; display: flex; flex-direction: column; gap: 14px">
+        <div style="font-family: 'Geist Mono', monospace; font-size: 13px; color: #A09E98">03 · PRACTICE</div>
+        <h3 style="margin: 0; font-size: 24px; font-weight: 600; letter-spacing: -0.02em">Hands-free counting</h3>
+        <p style="margin: 0; font-size: 16px; line-height: 1.55; color: #C4C1BA">One-minute chord changes count themselves: each clean chord the mic hears is a point. A live mini fretboard shows what was actually heard, so feedback is visible, not just a score. Progression mode judges each change against a metronome: on the beat, early, late or missed.</p>
+      </div>
+    </div>
+  </section>
+
+  <section style="display: flex; flex-direction: column; gap: 20px">
+    <h2 style="margin: 0; font-size: 28px; font-weight: 600; letter-spacing: -0.02em">User flow</h2>
+    <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-top: 2px solid #EDEBE6">
+      <div style="padding: 20px 20px 0 0; display: flex; flex-direction: column; gap: 8px"><div style="font-family: 'Geist Mono', monospace; font-size: 13px; color: #A09E98">01</div><div style="font-size: 18px; font-weight: 600">Open</div><div style="font-size: 15px; line-height: 1.5; color: #C4C1BA">Language follows the browser; EN/TR switch is always in the top bar.</div></div>
+      <div style="padding: 20px 20px 0 0; display: flex; flex-direction: column; gap: 8px"><div style="font-family: 'Geist Mono', monospace; font-size: 13px; color: #A09E98">02</div><div style="font-size: 18px; font-weight: 600">Allow microphone</div><div style="font-size: 15px; line-height: 1.5; color: #C4C1BA">Explain why first; if denied, show how to re-enable it in the browser.</div></div>
+      <div style="padding: 20px 20px 0 0; display: flex; flex-direction: column; gap: 8px"><div style="font-family: 'Geist Mono', monospace; font-size: 13px; color: #A09E98">03</div><div style="font-size: 18px; font-weight: 600">Tune</div><div style="font-size: 15px; line-height: 1.5; color: #C4C1BA">Pegs turn green one by one; "Continue to chords" is always there and becomes the main button at 6/6.</div></div>
+      <div style="padding: 20px 20px 0 0; display: flex; flex-direction: column; gap: 8px"><div style="font-family: 'Geist Mono', monospace; font-size: 13px; color: #A09E98">04</div><div style="font-size: 18px; font-weight: 600">Play a chord</div><div style="font-size: 15px; line-height: 1.5; color: #C4C1BA">See it on the neck, strum once, get a verdict per string.</div></div>
+      <div style="padding: 20px 20px 0 0; display: flex; flex-direction: column; gap: 8px"><div style="font-family: 'Geist Mono', monospace; font-size: 13px; color: #A09E98">05</div><div style="font-size: 18px; font-weight: 600">Practice changes</div><div style="font-size: 15px; line-height: 1.5; color: #C4C1BA">60-second drills, personal bests, a daily streak saved in the browser.</div></div>
+    </div>
+  </section>
+
+  <section style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px">
+    <div style="padding: 28px; border-radius: 20px; background: #1C1C1E; display: flex; flex-direction: column; gap: 12px">
+      <h2 style="margin: 0; font-size: 22px; font-weight: 600">Visual language</h2>
+      <div style="display: flex; gap: 8px">
+        <div style="flex: 1; height: 56px; border-radius: 10px; background: #26262A; border: 1px solid #3A3A40"></div>
+        <div style="flex: 1; height: 56px; border-radius: 10px; background: #EDEBE6"></div>
+        <div style="flex: 1; height: 56px; border-radius: 10px; background: #9AD1AC"></div>
+        <div style="flex: 1; height: 56px; border-radius: 10px; background: #E39A4F"></div>
+      </div>
+      <div style="display: flex; gap: 8px; font-family: 'Geist Mono', monospace; font-size: 12px; color: #A09E98"><span style="flex: 1">Ground</span><span style="flex: 1">Text</span><span style="flex: 1">In tune</span><span style="flex: 1">Not yet</span></div>
+      <p style="margin: 0; font-size: 15px; line-height: 1.55; color: #C4C1BA">Geist for type, Geist Mono for numbers. Status always pairs colour with a word or icon (✓, ↑, ↓, ×). Dark only by design: easy on the eyes in a dim room next to the amp.</p>
+    </div>
+    <div style="padding: 28px; border-radius: 20px; background: #1C1C1E; display: flex; flex-direction: column; gap: 12px">
+      <h2 style="margin: 0; font-size: 22px; font-weight: 600">Hands on the guitar</h2>
+      <ul style="margin: 0; padding-left: 18px; font-size: 15px; line-height: 1.65; color: #C4C1BA">
+        <li>Space = listen / pause, ← → = previous / next chord</li>
+        <li>Note names readable from 1.5 m</li>
+        <li>Smoothed readings; the display freezes in silence</li>
+        <li>Screen stays awake while practicing (Wake Lock)</li>
+      </ul>
+    </div>
+    <div style="padding: 28px; border-radius: 20px; background: #1C1C1E; display: flex; flex-direction: column; gap: 12px">
+      <h2 style="margin: 0; font-size: 22px; font-weight: 600">Under the hood</h2>
+      <ul style="margin: 0; padding-left: 18px; font-size: 15px; line-height: 1.65; color: #C4C1BA">
+        <li>Web Audio + getUserMedia, echo cancel and noise suppression off</li>
+        <li>Single notes: McLeod (MPM) pitch detection, ±1 cent, 4096-sample window</li>
+        <li>Chords: log-frequency spectrum, expected notes scored at their exact pitches</li>
+        <li>i18n: one en.json / tr.json, choice saved locally</li>
+      </ul>
+    </div>
+  </section>
+
+  <section style="display: flex; flex-direction: column; gap: 14px; padding-top: 24px; border-top: 1px solid #3A3A40">
+    <h2 style="margin: 0; font-size: 22px; font-weight: 600">Open questions</h2>
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; font-size: 15px; line-height: 1.55; color: #C4C1BA">
+      <div>Mostly laptop or phone while practising? (These screens assume laptop first, phone-ready.)</div>
+      <div>Through an amp speaker, or a USB audio interface straight into the computer?</div>
+      <div>Which headstock is yours: 6-in-line (Strat/Tele style) or 3+3 (Les Paul style)?</div>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1600}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

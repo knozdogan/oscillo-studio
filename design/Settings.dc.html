@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Settings</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#A09E98;text-decoration:none}a:hover{color:#EDEBE6}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 1280px; height: 800px; box-sizing: border-box; background: #121212; color: #EDEBE6; font-family: Geist, system-ui, sans-serif; display: flex; flex-direction: column">
+  <nav style="height: 64px; box-sizing: border-box; padding: 0 28px; display: flex; align-items: center; justify-content: space-between">
+    <div style="display: flex; align-items: center; gap: 36px">
+      <div style="font-weight: 700; font-size: 19px; letter-spacing: -0.03em">oscillo</div>
+      <div style="display: flex; gap: 2px; padding: 4px; border-radius: 12px; background: #1C1C1E">
+        <a href="Tuner.dc.html" style="padding: 8px 16px; border-radius: 9px; font-size: 14px">{{t.tune}}</a>
+        <a href="Chords.dc.html" style="padding: 8px 16px; border-radius: 9px; font-size: 14px">{{t.chords}}</a>
+        <a href="Practice.dc.html" style="padding: 8px 16px; border-radius: 9px; font-size: 14px">{{t.practise}}</a>
+      </div>
+    </div>
+    <div style="display: flex; align-items: center; gap: 16px">
+      <div style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: #C4C1BA"><span style="width: 8px; height: 8px; border-radius: 99px; background: {{micDot}}"></span>{{micLabel}}</div>
+      <div role="group" aria-label="Language" style="display: flex; padding: 3px; border-radius: 10px; background: #1C1C1E">
+        <button onClick="{{setEn}}" aria-pressed="{{enOn}}" style="min-width: 44px; min-height: 36px; border: 0; padding: 6px 10px; border-radius: 7px; font-size: 13px; font-weight: 600; background: {{enBg}}; color: #EDEBE6">EN</button>
+        <button onClick="{{setTr}}" aria-pressed="{{trOn}}" style="min-width: 44px; min-height: 36px; border: 0; padding: 6px 10px; border-radius: 7px; font-size: 13px; font-weight: 600; background: {{trBg}}; color: #EDEBE6">TR</button>
+      </div>
+      <a href="Settings.dc.html" aria-label="{{t.settings}}" aria-current="page" style="width: 44px; height: 44px; border-radius: 10px; background: #2E2E33; color: #EDEBE6; display: flex; align-items: center; justify-content: center; color: #C4C1BA"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></a>
+    </div>
+  </nav>
+
+  <div style="flex: 1; display: flex; gap: 16px; padding: 0 28px 28px; min-height: 0">
+    <aside style="width: 220px; flex-shrink: 0; box-sizing: border-box; border-radius: 24px; background: #1C1C1E; padding: 20px 12px; display: flex; flex-direction: column; gap: 4px">
+      <div style="font-size: 22px; font-weight: 600; letter-spacing: -0.02em; padding: 0 10px 12px">{{t.settings}}</div>
+      <sc-for list="{{secs}}" as="sc" hint-placeholder-count="5">
+        <button onClick="{{sc.pick}}" aria-current="{{sc.cur}}" style="text-align: left; min-height: 44px; border: 0; border-radius: 10px; padding: 0 12px; background: {{sc.bg}}; color: {{sc.fg}}; font-size: 15px; font-weight: 500">{{sc.label}}</button>
+      </sc-for>
+    </aside>
+    <main style="flex: 1; min-width: 0; box-sizing: border-box; border-radius: 24px; background: #1C1C1E; padding: 28px 36px; overflow-y: auto">
+      <div style="max-width: 720px">
+        <sc-if value="{{show_tuning}}" hint-placeholder-val="{{ true }}">
+          <div style="display: flex; flex-direction: column; gap: 8px">
+          <h2 style="margin: 0; font-size: 18px; font-weight: 600; letter-spacing: -0.01em">{{t.secTuning}}</h2>
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 0; border-top: 1px solid #2E2E33"><div style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 15px; font-weight: 500">{{{{t.tuning}}}}</span><span style="font-size: 13px; line-height: 1.45; color: #A09E98">{{tuningNotes}}</span></div><div role="radiogroup" style="display: flex; flex-shrink: 0; padding: 3px; border-radius: 10px; background: #26262A"><sc-for list="{{tunings}}" as="o" hint-placeholder-count="3"><button role="radio" aria-checked="{{o.on}}" onClick="{{o.pick}}" style="min-height: 40px; min-width: 44px; padding: 0 12px; border: 0; border-radius: 8px; background: {{o.bg}}; color: {{o.fg}}; font-size: 13px; font-weight: 600">{{o.label}}</button></sc-for></div></div>
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 0; border-top: 1px solid #2E2E33"><div style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 15px; font-weight: 500">{{{{t.a4}}}}</span><span style="font-size: 13px; line-height: 1.45; color: #A09E98">{{t.a4Help}}</span></div><div style="display: flex; align-items: center; gap: 4px; flex-shrink: 0"><button onClick="{{a4Down}}" aria-label="{{t.lower}}" style="width: 44px; height: 44px; border: 0; border-radius: 10px; background: #2E2E33; color: #EDEBE6; font-size: 18px">−</button><span style="min-width: 76px; text-align: center; font-family: 'Geist Mono', monospace; font-size: 15px">{{a4Label}}</span><button onClick="{{a4Up}}" aria-label="{{t.higher}}" style="width: 44px; height: 44px; border: 0; border-radius: 10px; background: #2E2E33; color: #EDEBE6; font-size: 18px">+</button></div></div>
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 0; border-top: 1px solid #2E2E33"><div style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 15px; font-weight: 500">{{{{t.headstock}}}}</span><span style="font-size: 13px; line-height: 1.45; color: #A09E98">{{t.headstockHelp}}</span></div><div role="radiogroup" style="display: flex; flex-shrink: 0; padding: 3px; border-radius: 10px; background: #26262A"><sc-for list="{{heads}}" as="o" hint-placeholder-count="3"><button role="radio" aria-checked="{{o.on}}" onClick="{{o.pick}}" style="min-height: 40px; min-width: 44px; padding: 0 12px; border: 0; border-radius: 8px; background: {{o.bg}}; color: {{o.fg}}; font-size: 13px; font-weight: 600">{{o.label}}</button></sc-for></div></div>
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 0; border-top: 1px solid #2E2E33"><div style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 15px; font-weight: 500">{{{{t.arrow}}}}</span><span style="font-size: 13px; line-height: 1.45; color: #A09E98">{{t.arrowHelp}}</span></div><div role="radiogroup" style="display: flex; flex-shrink: 0; padding: 3px; border-radius: 10px; background: #26262A"><sc-for list="{{arrows}}" as="o" hint-placeholder-count="3"><button role="radio" aria-checked="{{o.on}}" onClick="{{o.pick}}" style="min-height: 40px; min-width: 44px; padding: 0 12px; border: 0; border-radius: 8px; background: {{o.bg}}; color: {{o.fg}}; font-size: 13px; font-weight: 600">{{o.label}}</button></sc-for></div></div>
+          </div>
+        </sc-if>
+        <sc-if value="{{show_input}}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; flex-direction: column; gap: 8px">
+          <h2 style="margin: 0; font-size: 18px; font-weight: 600; letter-spacing: -0.01em">{{t.secInput}}</h2>
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 0; border-top: 1px solid #2E2E33"><div style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 15px; font-weight: 500">{{{{t.device}}}}</span><span style="font-size: 13px; line-height: 1.45; color: #A09E98">{{t.deviceHelp}}</span></div><div style="flex-shrink: 0; min-height: 44px; box-sizing: border-box; padding: 0 14px; border-radius: 10px; border: 1px solid #8A867E; display: flex; align-items: center; gap: 10px; font-size: 14px">USB Audio CODEC <span aria-hidden="true" style="color: #A09E98">▾</span></div></div>
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 0; border-top: 1px solid #2E2E33"><div style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 15px; font-weight: 500">{{{{t.channel}}}}</span><span style="font-size: 13px; line-height: 1.45; color: #A09E98">{{t.channelHelp}}</span></div><div role="radiogroup" style="display: flex; flex-shrink: 0; padding: 3px; border-radius: 10px; background: #26262A"><sc-for list="{{channels}}" as="o" hint-placeholder-count="3"><button role="radio" aria-checked="{{o.on}}" onClick="{{o.pick}}" style="min-height: 40px; min-width: 44px; padding: 0 12px; border: 0; border-radius: 8px; background: {{o.bg}}; color: {{o.fg}}; font-size: 13px; font-weight: 600">{{o.label}}</button></sc-for></div></div>
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 0; border-top: 1px solid #2E2E33; flex-direction: column; align-items: stretch">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px"><div style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 15px; font-weight: 500">{{{{t.gain}}}}</span><span style="font-size: 13px; line-height: 1.45; color: #A09E98">{{t.gainHelp}}</span></div><div style="display: flex; align-items: center; gap: 4px; flex-shrink: 0"><button onClick="{{gainDown}}" aria-label="{{t.lower}}" style="width: 44px; height: 44px; border: 0; border-radius: 10px; background: #2E2E33; color: #EDEBE6; font-size: 18px">−</button><span style="min-width: 76px; text-align: center; font-family: 'Geist Mono', monospace; font-size: 15px">{{gainLabel}}</span><button onClick="{{gainUp}}" aria-label="{{t.higher}}" style="width: 44px; height: 44px; border: 0; border-radius: 10px; background: #2E2E33; color: #EDEBE6; font-size: 18px">+</button></div></div>
+            <div role="meter" aria-label="{{t.levelAria}}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{level}}" style="position: relative; height: 12px; border-radius: 99px; background: #26262A; overflow: hidden"><div style="position: absolute; left: 0; top: 0; bottom: 0; width: {{level}}%; background: {{levelColor}}; border-radius: 99px"></div><div style="position: absolute; left: 88%; top: 0; bottom: 0; right: 0; background: #3A2717"></div></div>
+            <div style="display: flex; justify-content: space-between; font-size: 12px; color: #A09E98"><span>{{t.levelNow}}</span><span style="color: {{clipColor}}; font-weight: 600">{{clipText}}</span></div>
+          </div>
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 0; border-top: 1px solid #2E2E33"><div style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 15px; font-weight: 500">{{{{t.sens}}}}</span><span style="font-size: 13px; line-height: 1.45; color: #A09E98">{{t.sensHelp}}</span></div><div role="radiogroup" style="display: flex; flex-shrink: 0; padding: 3px; border-radius: 10px; background: #26262A"><sc-for list="{{sens}}" as="o" hint-placeholder-count="3"><button role="radio" aria-checked="{{o.on}}" onClick="{{o.pick}}" style="min-height: 40px; min-width: 44px; padding: 0 12px; border: 0; border-radius: 8px; background: {{o.bg}}; color: {{o.fg}}; font-size: 13px; font-weight: 600">{{o.label}}</button></sc-for></div></div>
+          </div>
+        </sc-if>
+        <sc-if value="{{show_timing}}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; flex-direction: column; gap: 8px">
+          <h2 style="margin: 0; font-size: 18px; font-weight: 600; letter-spacing: -0.01em">{{t.secTiming}}</h2>
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 0; border-top: 1px solid #2E2E33; flex-direction: column; align-items: stretch">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap"><div style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 15px; font-weight: 500">{{{{t.latency}}}}</span><span style="font-size: 13px; line-height: 1.45; color: #A09E98">{{latencyHelp}}</span></div><button onClick="{{calStart}}" style="flex-shrink: 0; min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid #8A867E; background: transparent; color: #EDEBE6; font-size: 14px; font-weight: 600">{{calLabel}}</button></div>
+            <sc-if value="{{calOn}}" hint-placeholder-val="{{ false }}">
+              <div role="status" style="padding: 14px; border-radius: 14px; background: #26262A; display: flex; flex-direction: column; gap: 10px">
+                <div style="font-size: 14px; font-weight: 600">{{calTitle}}</div>
+                <div style="font-size: 13px; line-height: 1.45; color: #C4C1BA">{{t.calBody}}</div>
+                <div style="display: flex; gap: 6px"><sc-for list="{{calDots}}" as="cd" hint-placeholder-count="12"><span style="flex: 1; height: 8px; border-radius: 99px; box-sizing: border-box; background: {{cd.bg}}; border: {{cd.border}}"></span></sc-for></div>
+              </div>
+            </sc-if>
+          </div>
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 0; border-top: 1px solid #2E2E33"><div style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 15px; font-weight: 500">{{{{t.manual}}}}</span><span style="font-size: 13px; line-height: 1.45; color: #A09E98">{{t.manualHelp}}</span></div><div style="display: flex; align-items: center; gap: 4px; flex-shrink: 0"><button onClick="{{offDown}}" aria-label="{{t.lower}}" style="width: 44px; height: 44px; border: 0; border-radius: 10px; background: #2E2E33; color: #EDEBE6; font-size: 18px">−</button><span style="min-width: 76px; text-align: center; font-family: 'Geist Mono', monospace; font-size: 15px">{{offLabel}}</span><button onClick="{{offUp}}" aria-label="{{t.higher}}" style="width: 44px; height: 44px; border: 0; border-radius: 10px; background: #2E2E33; color: #EDEBE6; font-size: 18px">+</button></div></div>
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 0; border-top: 1px solid #2E2E33"><div style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 15px; font-weight: 500">{{{{t.click}}}}</span><span style="font-size: 13px; line-height: 1.45; color: #A09E98">{{t.clickHelp}}</span></div><div role="radiogroup" style="display: flex; flex-shrink: 0; padding: 3px; border-radius: 10px; background: #26262A"><sc-for list="{{clicks}}" as="o" hint-placeholder-count="3"><button role="radio" aria-checked="{{o.on}}" onClick="{{o.pick}}" style="min-height: 40px; min-width: 44px; padding: 0 12px; border: 0; border-radius: 8px; background: {{o.bg}}; color: {{o.fg}}; font-size: 13px; font-weight: 600">{{o.label}}</button></sc-for></div></div>
+          <div style="padding: 12px 14px; border-radius: 12px; background: #3A2717; font-size: 13px; line-height: 1.5; color: #EDEBE6"><b style="color: #E39A4F">{{t.btTitle}}</b> {{t.btBody}}</div>
+          </div>
+        </sc-if>
+        <sc-if value="{{show_display}}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; flex-direction: column; gap: 8px">
+          <h2 style="margin: 0; font-size: 18px; font-weight: 600; letter-spacing: -0.01em">{{t.secDisplay}}</h2>
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 0; border-top: 1px solid #2E2E33"><div style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 15px; font-weight: 500">{{{{t.fnum}}}}</span><span style="font-size: 13px; line-height: 1.45; color: #A09E98">{{t.fnumHelp}}</span></div><button role="switch" aria-checked="{{fnum}}" aria-label="{{t.fnum}}" onClick="{{fnumToggle}}" style="flex-shrink: 0; width: 52px; height: 32px; border-radius: 99px; border: 1px solid #8A867E; background: {{fnumBg}}; padding: 3px; display: flex; justify-content: {{fnumJust}}"><span style="width: 24px; height: 24px; border-radius: 99px; background: {{fnumKnob}}"></span></button></div>
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 0; border-top: 1px solid #2E2E33"><div style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 15px; font-weight: 500">{{{{t.motion}}}}</span><span style="font-size: 13px; line-height: 1.45; color: #A09E98">{{t.motionHelp}}</span></div><button role="switch" aria-checked="{{motion}}" aria-label="{{t.motion}}" onClick="{{motionToggle}}" style="flex-shrink: 0; width: 52px; height: 32px; border-radius: 99px; border: 1px solid #8A867E; background: {{motionBg}}; padding: 3px; display: flex; justify-content: {{motionJust}}"><span style="width: 24px; height: 24px; border-radius: 99px; background: {{motionKnob}}"></span></button></div>
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 0; border-top: 1px solid #2E2E33"><div style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 15px; font-weight: 500">{{{{t.lang}}}}</span><span style="font-size: 13px; line-height: 1.45; color: #A09E98">{{t.langHelp}}</span></div><div role="radiogroup" style="display: flex; flex-shrink: 0; padding: 3px; border-radius: 10px; background: #26262A"><sc-for list="{{langs}}" as="o" hint-placeholder-count="3"><button role="radio" aria-checked="{{o.on}}" onClick="{{o.pick}}" style="min-height: 40px; min-width: 44px; padding: 0 12px; border: 0; border-radius: 8px; background: {{o.bg}}; color: {{o.fg}}; font-size: 13px; font-weight: 600">{{o.label}}</button></sc-for></div></div>
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 0; border-top: 1px solid #2E2E33"><div style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 15px; font-weight: 500">{{{{t.keys}}}}</span><span style="font-size: 13px; line-height: 1.45; color: #A09E98">{{t.keysHelp}}</span></div><a href="Components.dc.html" style="flex-shrink: 0; min-height: 44px; padding: 0 16px; box-sizing: border-box; border-radius: 10px; border: 1px solid #8A867E; color: #EDEBE6; font-size: 14px; font-weight: 600; display: flex; align-items: center">?</a></div>
+          </div>
+        </sc-if>
+        <sc-if value="{{show_data}}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; flex-direction: column; gap: 8px">
+          <h2 style="margin: 0; font-size: 18px; font-weight: 600; letter-spacing: -0.01em">{{t.secData}}</h2>
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 0; border-top: 1px solid #2E2E33"><div style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 15px; font-weight: 500">{{{{t.export}}}}</span><span style="font-size: 13px; line-height: 1.45; color: #A09E98">{{t.exportHelp}}</span></div><div style="display: flex; gap: 8px; flex-shrink: 0"><button style="min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid #8A867E; background: transparent; color: #EDEBE6; font-size: 14px; font-weight: 600">{{t.exportBtn}}</button><button style="min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid #8A867E; background: transparent; color: #EDEBE6; font-size: 14px; font-weight: 600">{{t.importBtn}}</button></div></div>
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 0; border-top: 1px solid #2E2E33"><div style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 15px; font-weight: 500">{{{{t.reset}}}}</span><span style="font-size: 13px; line-height: 1.45; color: #A09E98">{{t.resetHelp}}</span></div><button style="flex-shrink: 0; min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid #E39A4F; background: transparent; color: #E39A4F; font-size: 14px; font-weight: 600">{{t.resetBtn}}</button></div>
+          <div style="padding: 12px 14px; border-radius: 12px; background: #26262A; font-size: 13px; line-height: 1.5; color: #C4C1BA">{{t.storageNote}}</div>
+          <div style="font-size: 13px; line-height: 1.5; color: #A09E98">{{t.privacy}}</div>
+          </div>
+        </sc-if>
+      </div>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { lang: 'en', sec: 0, tuning: 0, a4: 440, head: 0, arrow: 0, channel: 0, gain: 6, sens: 1, offset: 48, click: 0, fnum: false, motion: false, cal: -1, tick: 0 }; }
+  componentDidMount() { this.iv = setInterval(() => this.setState((st) => { const cal = st.cal >= 0 && st.cal < 12 && st.tick % 5 === 0 ? st.cal + 1 : st.cal; return { tick: st.tick + 1, cal, offset: cal === 12 && st.cal === 11 ? 52 : st.offset }; }), 120); }
+  componentWillUnmount() { clearInterval(this.iv); }
+  renderVals() {
+    const L = {
+      en: { tune: 'Tune', chords: 'Chords', practise: 'Practice', settings: 'Settings', micOff: 'Mic idle', listening: 'Listening',
+        secTuning: 'Tuning', secInput: 'Input', secTiming: 'Timing', secDisplay: 'Display & help', secData: 'Your data',
+        tuning: 'Tuning', tunings: ['Standard', 'Drop D', '½ step down'], a4: 'Reference pitch', a4Help: 'A4 = 440 Hz unless your band tunes differently (430–450).', headstock: 'Headstock', headstockHelp: 'Version 1 draws 6-in-line. 3+3 comes later.', heads: ['6 in line', '3 + 3 · later'],
+        arrow: 'Turn arrow', arrowHelp: 'Flip it if the arrow points the wrong way on your guitar.', arrows: ['Normal', 'Flipped'],
+        device: 'Input device', deviceHelp: 'Saved for next time. A USB interface gives the cleanest signal.', channel: 'Channel', channelHelp: 'On a 2-input interface, pick the one your guitar is plugged into.', channels: ['Left', 'Right', 'Both'],
+        gain: 'Input gain', gainHelp: 'The browser’s auto-gain is off, so set the level here.', levelAria: 'Input level', levelNow: 'Play your loudest strum', clipOk: 'No clipping', clipBad: 'Clipping: lower the gain',
+        sens: 'Listening sensitivity', sensHelp: 'Raise it in a quiet room; lower it if a fan or the click is picked up.', sensOpts: ['Low', 'Normal', 'High'],
+        latency: 'Latency', latencyMeasured: 'Measured offset ', latencyAgo: ' ms · strum-along, 2 days ago', calibrate: 'Calibrate', calibrating: 'Calibrating…', recal: 'Calibrate again',
+        calBody: 'Strum any chord on every click. 12 strums at 80 BPM. Use the same speakers or headphones you practise with.', calTitle1: 'Strum along: ', calTitle2: ' of 12', calDone: 'Done. Offset saved: ',
+        manual: 'Manual offset', manualHelp: 'Fine-tune if “late” feels wrong. ±300 ms.', click: 'Metronome', clickHelp: 'Visual only works best with speakers near the mic, and on phones.', clicks: ['Click', 'Visual only'],
+        btTitle: 'Bluetooth headphones detected.', btBody: 'They add 120–300 ms. Calibrate with them on, or use wired headphones for timing drills.',
+        fnum: 'Show finger numbers', fnumHelp: 'Adds 1–4 inside the coloured dots.', motion: 'Reduce motion', motionHelp: 'Stops pulsing dots and the moving pitch trail.', lang: 'Language', langHelp: 'Follows your browser the first time.', keys: 'Keyboard shortcuts', keysHelp: 'Space, arrows, S, ? and more.',
+        export: 'Progress file', exportHelp: 'Bests, streak and sessions as a small JSON file.', exportBtn: 'Export', importBtn: 'Import', reset: 'Reset progress', resetHelp: 'Clears bests, history and streak on this device.', resetBtn: 'Reset…',
+        storageNote: 'Everything is saved in this browser only. Safari may clear it after 7 days without a visit: add oscillo to your Home Screen to keep it, or export a copy.',
+        privacy: 'No account, no tracking. Sound is analysed in this tab and never stored.', lower: 'Lower', higher: 'Higher', notes: ['E A D G B E', 'D A D G B E', 'E♭ A♭ D♭ G♭ B♭ E♭'] },
+      tr: { tune: 'Akort', chords: 'Akorlar', practise: 'Antrenman', settings: 'Ayarlar', micOff: 'Mikrofon beklemede', listening: 'Dinliyor',
+        secTuning: 'Akort', secInput: 'Giriş', secTiming: 'Zamanlama', secDisplay: 'Görünüm ve yardım', secData: 'Verilerin',
+        tuning: 'Akort düzeni', tunings: ['Standart', 'Drop D', 'Yarım ses pes'], a4: 'Referans perde', a4Help: 'Grubun farklı akort etmiyorsa A4 = 440 Hz (430–450).', headstock: 'Gitar başı', headstockHelp: 'İlk sürüm 6’sı bir sırada çizer. 3+3 sonra gelecek.', heads: ['6 sıra', '3 + 3 · sonra'],
+        arrow: 'Çevirme oku', arrowHelp: 'Ok senin gitarında ters gösteriyorsa çevir.', arrows: ['Normal', 'Ters'],
+        device: 'Giriş cihazı', deviceHelp: 'Bir dahaki sefere hatırlanır. En temiz sinyali USB ses kartı verir.', channel: 'Kanal', channelHelp: 'İki girişli ses kartında gitarın takılı olduğunu seç.', channels: ['Sol', 'Sağ', 'İkisi'],
+        gain: 'Giriş kazancı', gainHelp: 'Tarayıcının otomatik kazancı kapalı, seviyeyi buradan ayarla.', levelAria: 'Giriş seviyesi', levelNow: 'En güçlü vuruşunu çal', clipOk: 'Kırpılma yok', clipBad: 'Kırpılıyor: kazancı düşür',
+        sens: 'Dinleme hassasiyeti', sensHelp: 'Sessiz odada artır; fan ya da metronom sesi algılanıyorsa azalt.', sensOpts: ['Düşük', 'Normal', 'Yüksek'],
+        latency: 'Gecikme', latencyMeasured: 'Ölçülen fark ', latencyAgo: ' ms · eşlik ederek, 2 gün önce', calibrate: 'Kalibre et', calibrating: 'Kalibre ediliyor…', recal: 'Yeniden kalibre et',
+        calBody: 'Her tıkta herhangi bir akoru çal. 80 BPM’de 12 vuruş. Çalışırken kullandığın hoparlör ya da kulaklığı kullan.', calTitle1: 'Eşlik et: ', calTitle2: ' / 12', calDone: 'Bitti. Kaydedilen fark: ',
+        manual: 'Elle ayar', manualHelp: '“Geç” yanlış geliyorsa ince ayar yap. ±300 ms.', click: 'Metronom', clickHelp: 'Hoparlör mikrofona yakınsa ve telefonda en iyisi sadece görsel.', clicks: ['Tık sesi', 'Sadece görsel'],
+        btTitle: 'Bluetooth kulaklık algılandı.', btBody: '120–300 ms gecikme ekler. Kulaklık takılıyken kalibre et ya da ritim çalışmalarında kablolu kulaklık kullan.',
+        fnum: 'Parmak numaralarını göster', fnumHelp: 'Renkli noktaların içine 1–4 ekler.', motion: 'Hareketi azalt', motionHelp: 'Yanıp sönen noktaları ve kayan perde izini durdurur.', lang: 'Dil', langHelp: 'İlk seferde tarayıcının dilini kullanır.', keys: 'Klavye kısayolları', keysHelp: 'Boşluk, oklar, S, ? ve diğerleri.',
+        export: 'İlerleme dosyası', exportHelp: 'Rekorlar, seri ve çalışmalar küçük bir JSON dosyasında.', exportBtn: 'Dışa aktar', importBtn: 'İçe aktar', reset: 'İlerlemeyi sıfırla', resetHelp: 'Bu cihazdaki rekorları, geçmişi ve seriyi siler.', resetBtn: 'Sıfırla…',
+        storageNote: 'Her şey yalnızca bu tarayıcıda saklanır. Safari, 7 gün ziyaret edilmezse verileri silebilir: korumak için oscillo’yu Ana Ekran’a ekle ya da bir kopyasını dışa aktar.',
+        privacy: 'Hesap yok, takip yok. Ses bu sekmede çözümlenir ve hiç saklanmaz.', lower: 'Azalt', higher: 'Artır', notes: ['E A D G B E', 'D A D G B E', 'E♭ A♭ D♭ G♭ B♭ E♭'] }
+    };
+    const lang = this.state.lang, t = L[lang], st = this.state;
+    const opts = (labels, key, disabledIdx) => labels.map((label, k) => ({ label, on: st[key] === k ? 'true' : 'false', bg: st[key] === k ? '#EDEBE6' : 'transparent', fg: st[key] === k ? '#121212' : (k === disabledIdx ? '#A09E98' : '#EDEBE6'), pick: () => { if (k !== disabledIdx) this.setState({ [key]: k }); } }));
+    const sw = (on) => ({ Bg: on ? '#9AD1AC' : '#26262A', Just: on ? 'flex-end' : 'flex-start', Knob: on ? '#121212' : '#A09E98' });
+    const secNames = [t.secTuning, t.secInput, t.secTiming, t.secDisplay, t.secData], keys = ['tuning', 'input', 'timing', 'display', 'data'];
+    const phase = st.tick % 20, raw = 20 + 70 * Math.exp(-phase / 7) * (1 + (st.gain - 6) / 24), level = Math.max(0, Math.min(100, Math.round(raw)));
+    const clip = level >= 88, calOn = st.cal >= 0, calDone = st.cal >= 12;
+    const f = sw(st.fnum), m = sw(st.motion);
+    const out = {
+      t, tuningNotes: t.notes[st.tuning], tunings: opts(t.tunings, 'tuning'), heads: opts(t.heads, 'head', 1), arrows: opts(t.arrows, 'arrow'), channels: opts(t.channels, 'channel'), sens: opts(t.sensOpts, 'sens'), clicks: opts(t.clicks, 'click'),
+      langs: [['English', 'en'], ['Türkçe', 'tr']].map(([label, code]) => ({ label, on: lang === code ? 'true' : 'false', bg: lang === code ? '#EDEBE6' : 'transparent', fg: lang === code ? '#121212' : '#EDEBE6', pick: () => this.setState({ lang: code }) })),
+      a4Label: st.a4 + ' Hz', a4Down: () => this.setState({ a4: Math.max(430, st.a4 - 1) }), a4Up: () => this.setState({ a4: Math.min(450, st.a4 + 1) }),
+      gainLabel: (st.gain > 0 ? '+' : '') + st.gain + ' dB', gainDown: () => this.setState({ gain: Math.max(-12, st.gain - 3) }), gainUp: () => this.setState({ gain: Math.min(24, st.gain + 3) }),
+      level, levelColor: clip ? '#E39A4F' : '#9AD1AC', clipText: clip ? t.clipBad : t.clipOk, clipColor: clip ? '#E39A4F' : '#9AD1AC',
+      latencyHelp: t.latencyMeasured + '+' + st.offset + t.latencyAgo, offLabel: (st.offset > 0 ? '+' : '') + st.offset + ' ms',
+      offDown: () => this.setState({ offset: Math.max(-300, st.offset - 5) }), offUp: () => this.setState({ offset: Math.min(300, st.offset + 5) }),
+      calStart: () => this.setState({ cal: 0 }), calLabel: calOn && !calDone ? t.calibrating : (calDone ? t.recal : t.calibrate), calOn,
+      calTitle: calDone ? t.calDone + '+52 ms' : t.calTitle1 + st.cal + t.calTitle2,
+      calDots: Array.from({ length: 12 }, (_, k) => ({ bg: k < st.cal ? '#9AD1AC' : 'transparent', border: k < st.cal ? 'none' : '1px solid #8A867E' })),
+      fnum: st.fnum ? 'true' : 'false', fnumBg: f.Bg, fnumJust: f.Just, fnumKnob: f.Knob, fnumToggle: () => this.setState({ fnum: !st.fnum }),
+      motion: st.motion ? 'true' : 'false', motionBg: m.Bg, motionJust: m.Just, motionKnob: m.Knob, motionToggle: () => this.setState({ motion: !st.motion }),
+      secs: secNames.map((label, k) => ({ label, cur: k === st.sec ? 'page' : 'false', bg: k === st.sec ? '#2E2E33' : 'transparent', fg: k === st.sec ? '#EDEBE6' : '#C4C1BA', pick: () => this.setState({ sec: k }) })),
+      micDot: '#6E6B66', micLabel: t.micOff,
+      enOn: lang === 'en' ? 'true' : 'false', trOn: lang === 'tr' ? 'true' : 'false',
+      enBg: lang === 'en' ? '#2E2E33' : 'transparent', trBg: lang === 'tr' ? '#2E2E33' : 'transparent',
+      setEn: () => this.setState({ lang: 'en' }), setTr: () => this.setState({ lang: 'tr' })
+    };
+    keys.forEach((k, i) => { out['show_' + k] = i === st.sec; });
+    return out;
+  }
+}
+</script>
+</body>
+</html>

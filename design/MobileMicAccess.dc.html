@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mobile microphone access</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#A09E98;text-decoration:none}a:hover{color:#EDEBE6}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #121212; color: #EDEBE6; font-family: Geist, system-ui, sans-serif; display: flex; flex-direction: column">
+  <header style="height: 56px; box-sizing: border-box; padding: 0 16px; display: flex; align-items: center; justify-content: space-between">
+    <div style="font-weight: 700; font-size: 18px; letter-spacing: -0.03em">oscillo</div>
+    <div style="display: flex; align-items: center; gap: 6px">
+      <div style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: #C4C1BA"><span style="width: 8px; height: 8px; border-radius: 99px; background: {{micDot}}"></span>{{micLabel}}</div>
+      <div role="group" aria-label="Language" style="display: flex; padding: 3px; border-radius: 10px; background: #1C1C1E">
+        <button onClick="{{setEn}}" aria-pressed="{{enOn}}" style="min-width: 44px; min-height: 36px; border: 0; padding: 5px 8px; border-radius: 7px; font-size: 12px; font-weight: 600; background: {{enBg}}; color: #EDEBE6">EN</button>
+        <button onClick="{{setTr}}" aria-pressed="{{trOn}}" style="min-width: 44px; min-height: 36px; border: 0; padding: 5px 8px; border-radius: 7px; font-size: 12px; font-weight: 600; background: {{trBg}}; color: #EDEBE6">TR</button>
+      </div>
+      <a href="MobileSettings.dc.html" aria-label="{{t.settings}}" style="width: 44px; height: 44px; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: #C4C1BA"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></a>
+    </div>
+  </header>
+  <div style="flex: 1; min-height: 0; overflow-y: auto; padding: 4px 16px 20px; display: flex; flex-direction: column; gap: 14px">
+      <ol aria-label="{{t.stepsAria}}" style="list-style: none; margin: 0; padding: 0; display: flex; gap: 8px">
+        <sc-for list="{{steps}}" as="sp" hint-placeholder-count="3">
+          <li style="flex: 1; display: flex; flex-direction: column; gap: 6px"><span style="height: 4px; border-radius: 99px; background: {{sp.bar}}"></span><span style="font-size: 12px; color: {{sp.fg}}">{{sp.label}}</span></li>
+        </sc-for>
+      </ol>
+      <div style="display: flex; align-items: center; gap: 16px">
+        <span style="width: 48px; height: 48px; flex-shrink: 0; border-radius: 99px; background: {{iconBg}}; color: {{iconFg}}; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/><path d="M4 4l16 16" stroke-opacity="{{slashOp}}"/></svg></span>
+        <h1 style="margin: 0; font-size: 26px; font-weight: 600; letter-spacing: -0.03em; line-height: 1.1">{{title}}</h1>
+      </div>
+      <p style="margin: 0; font-size: 15px; line-height: 1.55; color: #C4C1BA">{{bodyText}}</p>
+
+      <sc-if value="{{isIntro}}" hint-placeholder-val="{{ true }}">
+        <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px">
+          <sc-for list="{{points}}" as="pt" hint-placeholder-count="3">
+            <li style="display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-radius: 14px; background: #26262A; font-size: 14px; line-height: 1.5"><span style="color: {{pt.color}}; font-weight: 700">{{pt.icon}}</span><span><b style="font-weight: 600">{{pt.head}}</b> <span style="color: #C4C1BA">{{pt.text}}</span></span></li>
+          </sc-for>
+        </ul>
+      </sc-if>
+
+      <sc-if value="{{isAsking}}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: 14px; border: 1px dashed #8A867E; font-size: 14px; color: #C4C1BA"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#EDEBE6" stroke-width="2" aria-hidden="true"><path d="M7 17L17 7M7 7h10v10"/></svg>{{t.askHint}}</div>
+      </sc-if>
+
+      <sc-if value="{{isReady}}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 16px; background: #26262A">
+          <div style="display: flex; justify-content: space-between; gap: 12px; font-size: 13px"><span style="color: #A09E98">{{t.input}}</span><a href="MobileSettings.dc.html" style="color: #EDEBE6; text-decoration: underline">{{t.change}}</a></div>
+          <div style="font-size: 15px; font-weight: 600">USB Audio CODEC · {{t.leftCh}}</div>
+          <div role="meter" aria-label="{{t.levelAria}}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{level}}" style="position: relative; height: 14px; border-radius: 99px; background: #1C1C1E; overflow: hidden">
+            <div style="position: absolute; left: 0; top: 0; bottom: 0; width: {{level}}%; background: #9AD1AC; border-radius: 99px"></div>
+            <div style="position: absolute; left: 88%; top: 0; bottom: 0; right: 0; background: #3A2717"></div>
+          </div>
+          <div style="display: flex; justify-content: space-between; font-size: 12px; color: #A09E98"><span>{{t.quiet}}</span><span style="color: #E39A4F">{{t.tooLoud}}</span></div>
+          <div style="font-size: 14px; font-weight: 600; color: {{heardFg}}">{{heardText}}</div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{isDenied}}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; flex-direction: column; gap: 10px">
+          <div role="tablist" aria-label="{{t.browserAria}}" style="display: flex; flex-wrap: wrap; gap: 6px">
+            <sc-for list="{{browsers}}" as="b" hint-placeholder-count="5">
+              <button role="tab" aria-selected="{{b.on}}" onClick="{{b.pick}}" style="min-height: 40px; padding: 0 14px; border-radius: 99px; border: 1px solid {{b.border}}; background: {{b.bg}}; color: #EDEBE6; font-size: 13px; font-weight: 600">{{b.name}}</button>
+            </sc-for>
+          </div>
+          <ol style="margin: 0; padding: 14px 16px 14px 34px; border-radius: 14px; background: #26262A; font-size: 14px; line-height: 1.7; color: #EDEBE6">
+            <sc-for list="{{howSteps}}" as="hs" hint-placeholder-count="3"><li>{{hs.text}}</li></sc-for>
+          </ol>
+          <div style="font-size: 12px; color: #A09E98">{{t.autoAdvance}}</div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{isNoMic}}" hint-placeholder-val="{{ false }}">
+        <ul style="margin: 0; padding: 14px 16px 14px 34px; border-radius: 14px; background: #26262A; font-size: 14px; line-height: 1.7">
+          <li>{{t.nm1}}</li><li>{{t.nm2}}</li><li>{{t.nm3}}</li>
+        </ul>
+      </sc-if>
+
+      <div style="margin-top: auto; display: flex; flex-direction: column; gap: 10px">
+        <sc-if value="{{notReady}}" hint-placeholder-val="{{ true }}"><button onClick="{{primary}}" aria-disabled="{{primaryDisabled}}" style="flex: 1; width: 100%; min-height: 52px; border: 0; border-radius: 14px; background: {{primaryBg}}; color: {{primaryFg}}; font-size: 16px; font-weight: 600">{{primaryLabel}}</button></sc-if>
+        <sc-if value="{{isReady}}" hint-placeholder-val="{{ false }}"><a href="MobileTuner.dc.html" style="flex: 1; min-height: 52px; border-radius: 14px; background: #EDEBE6; color: #121212; font-size: 16px; font-weight: 600; display: flex; align-items: center; justify-content: center">{{primaryLabel}}</a></sc-if>
+        <a href="MobileChords.dc.html" style="flex: 1; min-height: 52px; box-sizing: border-box; border-radius: 14px; border: 1px solid #8A867E; color: #EDEBE6; font-size: 15px; font-weight: 600; display: flex; align-items: center; justify-content: center; text-align: center; padding: 0 12px">{{secondaryLabel}}</a>
+      </div>
+      <p style="margin: 0; font-size: 12px; line-height: 1.5; color: #A09E98">{{t.privacy}}</p>
+    </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"step":{"editor":"range","default":0,"min":0,"max":4,"step":1,"unit":" (0 intro · 1 asking · 2 ready · 3 denied · 4 no mic)"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { lang: 'en', step: null, browser: 0, tick: 0 }; }
+  componentWillUnmount() { clearTimeout(this.to); clearInterval(this.iv); }
+  go(step) {
+    clearTimeout(this.to); clearInterval(this.iv);
+    this.setState({ step });
+    if (step === 1) this.to = setTimeout(() => this.go(2), 1800);
+    if (step === 2) this.iv = setInterval(() => this.setState((st) => ({ tick: st.tick + 1 })), 120);
+  }
+  renderVals() {
+    const L = {
+      en: { tune: 'Tune', chords: 'Chords', practise: 'Practice', settings: 'Settings', micOff: 'Mic off', micOn: 'Listening', stepsAria: 'Setup steps', s1: 'Allow the mic', s2: 'Check your input', s3: 'Tune up',
+        introTitle: 'Let oscillo hear your guitar', introBody: 'The tuner and the chord checks listen through your microphone. Your browser will ask first.',
+        p1h: 'Audio never leaves your device.', p1t: 'Nothing is recorded, uploaded or shared.', p2h: 'Best input:', p2t: 'a USB audio interface, or the mic close to your amp speaker.', p3h: 'Headphones help.', p3t: 'They keep the metronome click out of the mic.',
+        allow: 'Allow microphone', notNow: 'Not now, just show me chords',
+        askTitle: 'Check your browser’s question', askBody: 'Choose Allow in the box your browser just opened.', askHint: 'It usually appears next to the address bar, at the top left.', waiting: 'Waiting for your answer…',
+        readyTitle: 'Microphone ready', readyBody: 'Play any open string and let it ring. The bar should move but stay out of the amber zone.', input: 'Input', change: 'Change in Settings', leftCh: 'left channel', levelAria: 'Input level', quiet: 'quiet', tooLoud: 'too loud', heard: '✓ Hearing your guitar', notHeard: 'Play a string…', startTuning: 'Start tuning',
+        deniedTitle: 'The microphone is blocked', deniedBody: 'oscillo can’t listen until your browser allows it. Pick your browser and follow the steps.', browserAria: 'Your browser', autoAdvance: 'This page moves on by itself once you allow it.', tryAgain: 'Try again',
+        noMicTitle: 'No microphone found', noMicBody: 'oscillo couldn’t find a microphone it can use.', nm1: 'Plug in a USB audio interface, a headset or a USB mic.', nm2: 'Close other apps that may be using the mic (calls, recorders).', nm3: 'Mac: System Settings ▸ Privacy & Security ▸ Microphone. Windows: Settings ▸ Privacy ▸ Microphone. Turn it on for your browser.',
+        privacy: 'oscillo is a static site. Sound is analysed in this tab only and is never stored.',
+        b: [['Chrome', ['Click the icon left of the address.', 'Open Site settings ▸ Microphone.', 'Choose Allow, then come back to this tab.']],
+            ['Safari (Mac)', ['Open Safari ▸ Settings ▸ Websites.', 'Choose Microphone in the list.', 'Set this site to Allow.']],
+            ['Firefox', ['Click the crossed-out mic icon in the address bar.', 'Remove the block for this site.', 'Reload the page.']],
+            ['iPhone · iPad', ['Tap aA in the address bar.', 'Tap Website Settings ▸ Microphone.', 'Choose Allow.']],
+            ['Android', ['Tap the icon left of the address.', 'Open Permissions ▸ Microphone.', 'Choose Allow.']]] },
+      tr: { tune: 'Akort', chords: 'Akorlar', practise: 'Antrenman', settings: 'Ayarlar', micOff: 'Mikrofon kapalı', micOn: 'Dinliyor', stepsAria: 'Kurulum adımları', s1: 'Mikrofona izin ver', s2: 'Girişi kontrol et', s3: 'Akort et',
+        introTitle: 'oscillo gitarını duysun', introBody: 'Akort ve akor kontrolü mikrofonunu dinler. Tarayıcın önce sana soracak.',
+        p1h: 'Ses cihazından hiç çıkmaz.', p1t: 'Hiçbir şey kaydedilmez, yüklenmez ya da paylaşılmaz.', p2h: 'En iyi giriş:', p2t: 'USB ses kartı ya da amfinin hoparlörüne yakın bir mikrofon.', p3h: 'Kulaklık işe yarar.', p3t: 'Metronom sesini mikrofondan uzak tutar.',
+        allow: 'Mikrofona izin ver', notNow: 'Şimdi değil, akorları göster',
+        askTitle: 'Tarayıcının sorusuna bak', askBody: 'Tarayıcının açtığı kutuda İzin ver’i seç.', askHint: 'Genellikle sol üstte, adres çubuğunun yanında çıkar.', waiting: 'Cevabını bekliyor…',
+        readyTitle: 'Mikrofon hazır', readyBody: 'Herhangi bir açık teli çal ve çınlasın. Çubuk hareket etmeli ama turuncu alana girmemeli.', input: 'Giriş', change: 'Ayarlarda değiştir', leftCh: 'sol kanal', levelAria: 'Giriş seviyesi', quiet: 'sessiz', tooLoud: 'çok yüksek', heard: '✓ Gitarını duyuyorum', notHeard: 'Bir tel çal…', startTuning: 'Akort etmeye başla',
+        deniedTitle: 'Mikrofon engellendi', deniedBody: 'Tarayıcın izin verene kadar oscillo dinleyemez. Tarayıcını seç ve adımları izle.', browserAria: 'Tarayıcın', autoAdvance: 'İzin verdiğinde bu sayfa kendiliğinden ilerler.', tryAgain: 'Tekrar dene',
+        noMicTitle: 'Mikrofon bulunamadı', noMicBody: 'oscillo kullanabileceği bir mikrofon bulamadı.', nm1: 'USB ses kartı, kulaklıklı mikrofon ya da USB mikrofon tak.', nm2: 'Mikrofonu kullanıyor olabilecek uygulamaları kapat (görüşme, kayıt).', nm3: 'Mac: Sistem Ayarları ▸ Gizlilik ve Güvenlik ▸ Mikrofon. Windows: Ayarlar ▸ Gizlilik ▸ Mikrofon. Tarayıcın için aç.',
+        privacy: 'oscillo statik bir sitedir. Ses yalnızca bu sekmede çözümlenir ve hiç saklanmaz.',
+        b: [['Chrome', ['Adresin solundaki simgeye tıkla.', 'Site ayarları ▸ Mikrofon’u aç.', 'İzin ver’i seç, sonra bu sekmeye dön.']],
+            ['Safari (Mac)', ['Safari ▸ Ayarlar ▸ Web Siteleri’ni aç.', 'Listeden Mikrofon’u seç.', 'Bu siteyi İzin Ver yap.']],
+            ['Firefox', ['Adres çubuğundaki üstü çizili mikrofon simgesine tıkla.', 'Bu site için engeli kaldır.', 'Sayfayı yenile.']],
+            ['iPhone · iPad', ['Adres çubuğunda aA’ya dokun.', 'Web Sitesi Ayarları ▸ Mikrofon’a dokun.', 'İzin Ver’i seç.']],
+            ['Android', ['Adresin solundaki simgeye dokun.', 'İzinler ▸ Mikrofon’u aç.', 'İzin ver’i seç.']]] }
+    };
+    const lang = this.state.lang, t = L[lang];
+    const step = this.state.step ?? Math.max(0, Math.min(4, Math.round(this.props.step ?? 0)));
+    const prog = [0, 0, 1, 0, 0][step];
+    const phase = this.state.tick % 18, level = step === 2 ? Math.round(10 + 62 * Math.exp(-phase / 6)) : 0;
+    const titles = [[t.introTitle, t.introBody], [t.askTitle, t.askBody], [t.readyTitle, t.readyBody], [t.deniedTitle, t.deniedBody], [t.noMicTitle, t.noMicBody]][step];
+    const bad = step >= 3;
+    const prim = [[t.allow, () => this.go(1)], [t.waiting, null], [t.startTuning, null], [t.tryAgain, () => this.go(1)], [t.tryAgain, () => this.go(1)]][step];
+    return {
+      t, title: titles[0], bodyText: titles[1], slashOp: bad ? 1 : 0, notReady: step !== 2,
+      isIntro: step === 0, isAsking: step === 1, isReady: step === 2, isDenied: step === 3, isNoMic: step === 4,
+      iconBg: bad ? '#3A2717' : (step === 2 ? '#1F3327' : '#26262A'), iconFg: bad ? '#E39A4F' : (step === 2 ? '#9AD1AC' : '#EDEBE6'),
+      steps: [t.s1, t.s2, t.s3].map((label, k) => ({ label, bar: k < prog ? '#9AD1AC' : (k === prog ? (bad ? '#E39A4F' : '#EDEBE6') : '#3A3A40'), fg: k === prog ? '#EDEBE6' : '#A09E98' })),
+      points: [['✓', '#9AD1AC', t.p1h, t.p1t], ['↯', '#EDEBE6', t.p2h, t.p2t], ['♪', '#EDEBE6', t.p3h, t.p3t]].map((p) => ({ icon: p[0], color: p[1], head: p[2], text: p[3] })),
+      level, heardText: level > 30 || phase < 8 ? t.heard : t.notHeard, heardFg: level > 30 || phase < 8 ? '#9AD1AC' : '#A09E98',
+      browsers: t.b.map((b, k) => ({ name: b[0], on: k === this.state.browser ? 'true' : 'false', bg: k === this.state.browser ? '#2E2E33' : 'transparent', border: k === this.state.browser ? '#EDEBE6' : '#8A867E', pick: () => this.setState({ browser: k }) })),
+      howSteps: t.b[this.state.browser][1].map((text) => ({ text })),
+      primaryLabel: prim[0], primary: prim[1] || (() => {}), primaryDisabled: step === 1 ? 'true' : 'false',
+      primaryBg: step === 1 ? '#2E2E33' : '#EDEBE6', primaryFg: step === 1 ? '#A09E98' : '#121212',
+      secondaryLabel: t.notNow,
+      micDot: step === 2 ? '#9AD1AC' : '#6E6B66', micLabel: step === 2 ? t.micOn : t.micOff,
+      enOn: lang === 'en' ? 'true' : 'false', trOn: lang === 'tr' ? 'true' : 'false',
+      enBg: lang === 'en' ? '#2E2E33' : 'transparent', trBg: lang === 'tr' ? '#2E2E33' : 'transparent',
+      setEn: () => this.setState({ lang: 'en' }), setTr: () => this.setState({ lang: 'tr' })
+    };
+  }
+}
+</script>
+</body>
+</html>
