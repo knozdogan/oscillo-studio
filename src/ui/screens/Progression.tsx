@@ -14,6 +14,7 @@ import { isMobile, politeMsg } from '../../state/ui';
 import { useKeys } from '../keys';
 import { startMic } from '../mic';
 import { beatAt, countInNumber, DrillsAside, DrillTabs } from '../components/Drills';
+import { StartGuard } from '../logic';
 import { PauseIcon, PlayIcon } from '../components/icons';
 import { LiveNeck, MiniNeck, NextDots } from '../components/Neck';
 import { CountIn, LiveHeader, MetronomeBox } from '../components/Shared';
@@ -41,6 +42,8 @@ export function ProgressionScreen() {
   const idxRef = useRef(idx);
   drillRef.current = drill;
   idxRef.current = idx;
+  const starting = useRef(new StartGuard());
+  const alive = useRef(true);
 
   useEffect(() => { drill.setLatency(latency); }, [latency]);
 
@@ -69,15 +72,16 @@ export function ProgressionScreen() {
     return () => { off(); clearInterval(iv); };
   }, []);
 
-  useEffect(() => () => { stopAudio(); record(drillRef.current, idxRef.current); engine.setMode('idle'); engine.stop(); }, []);
+  useEffect(() => () => { alive.current = false; stopAudio(); record(drillRef.current, idxRef.current); engine.setMode('idle'); engine.stop(); }, []);
 
   useEffect(() => { engine.send({ type: 'chord', targets, open, a4: st.a4 }); }, [idx, st.tuning, st.a4]);
 
-  async function begin() {
+  const begin = () => starting.current.run(async () => {
     const ctx = engine.ensureContext();
     engine.send({ type: 'chord', targets, open, a4: st.a4 });
     engine.setMode('chord');
-    if (!(await startMic())) return;
+    if (!(await startMic()) || !alive.current) return;
+    stopAudio(); // never leave a running metronome behind
     beats.current = [];
     const m = new Metronome(ctx, { bpm: st.bpm, click: st.clickSound, mobile });
     m.onBeat((b) => {
@@ -88,7 +92,7 @@ export function ProgressionScreen() {
     metro.current = m;
     m.start(1);
     setPhase('running');
-  }
+  });
 
   const pause = () => { stopAudio(); drill.dropPending(); setPhase('paused'); };
   const toggle = () => { if (phase === 'running') pause(); else void begin(); };

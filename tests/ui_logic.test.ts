@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import type { Beat } from '../src/audio/metronome';
 import { chordById } from '../src/data/chords';
 import { STANDARD, TUNINGS } from '../src/data/tunings';
-import { beatAt, chordNotes, clock, countInNumber, levelPct, noteOf } from '../src/ui/logic';
-import { dispatchKey, isCharacterKey } from '../src/ui/keys';
+import { beatAt, chordNotes, clock, countInNumber, levelPct, noteOf, StartGuard } from '../src/ui/logic';
+import { dispatchKey, isCharacterKey, pushKeys } from '../src/ui/keys';
 
 const beat = (time: number, beatInBar: number, countIn: boolean): Beat => ({ index: 0, beatInBar, bar: countIn ? -1 : 0, time, bpm: 60, countIn });
 const key = (k: string, extra: Partial<KeyboardEvent> = {}) =>
@@ -59,6 +59,20 @@ describe('keyboard dispatch', () => {
     dispatchKey(key('l'), global, true);
     expect(seen).toEqual([' ', 'ArrowUp', 'l']);
   });
+  it('lets the app-level first handler win over screen handlers (Space resumes a hidden-tab pause)', () => {
+    const seen: string[] = [];
+    const off = pushKeys((e) => { seen.push('screen:' + e.key); return true; });
+    let paused = true;
+    const first = (e: KeyboardEvent) => { if (e.key === ' ' && paused) { paused = false; seen.push('resume'); return true; } return false; };
+    const global = (e: KeyboardEvent) => { seen.push('global:' + e.key); return true; };
+    const ev = key(' ');
+    dispatchKey(ev, global, true, first);
+    expect(seen).toEqual(['resume']);
+    expect(ev.defaultPrevented).toBe(true);
+    dispatchKey(key(' '), global, true, first); // not paused any more: the screen gets Space again
+    expect(seen).toEqual(['resume', 'screen: ']);
+    off();
+  });
   it('never steals keys from text fields or modified shortcuts', () => {
     const seen: string[] = [];
     const global = (e: KeyboardEvent) => { seen.push(e.key); return true; };
@@ -66,5 +80,30 @@ describe('keyboard dispatch', () => {
     dispatchKey(key('l', { metaKey: true }), global);
     dispatchKey(key(' ', { target: { tagName: 'BUTTON', getAttribute: () => null } as unknown as EventTarget }), global);
     expect(seen).toEqual([]);
+  });
+});
+
+describe('StartGuard', () => {
+  it('ignores a second start while the first is awaiting the mic, and allows one after it settles', async () => {
+    const g = new StartGuard();
+    let release!: () => void;
+    const mic = new Promise<void>((r) => { release = r; });
+    let metronomes = 0;
+    const begin = () => g.run(async () => { await mic; metronomes++; });
+    const a = begin();
+    expect(g.pending).toBe(true);
+    const b = begin(); // Space again during the permission prompt
+    expect(await b).toBe(false);
+    release();
+    expect(await a).toBe(true);
+    expect(metronomes).toBe(1);
+    expect(g.pending).toBe(false);
+    expect(await begin()).toBe(true);
+    expect(metronomes).toBe(2);
+  });
+  it('clears the guard when the start throws', async () => {
+    const g = new StartGuard();
+    await expect(g.run(async () => { throw new Error('x'); })).rejects.toThrow('x');
+    expect(g.pending).toBe(false);
   });
 });

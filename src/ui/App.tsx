@@ -17,6 +17,11 @@ import { TunerScreen } from './screens/Tuner';
 function globalKey(e: KeyboardEvent): boolean {
   if (e.key === '?') { shortcutsOpen.value = !shortcutsOpen.value; return true; }
   if (e.key === 'l' || e.key === 'L') { setLang(lang.value === 'en' ? 'tr' : 'en'); return true; }
+  return false;
+}
+
+/** Runs before the screen handlers: while paused for a hidden tab, Space resumes (as the banner says). */
+export function resumeKey(e: KeyboardEvent): boolean {
   if ((e.key === ' ' || e.code === 'Space') && engine.hiddenPaused.value) { void engine.resume(); return true; }
   return false;
 }
@@ -26,7 +31,7 @@ export function App() {
   const first = useRef(true);
   const r = route.value;
   useEffect(() => {
-    const h = (e: KeyboardEvent) => dispatchKey(e, globalKey, settings.value.shortcuts);
+    const h = (e: KeyboardEvent) => dispatchKey(e, globalKey, settings.value.shortcuts, resumeKey);
     window.addEventListener('keydown', h);
     return () => window.removeEventListener('keydown', h);
   }, []);

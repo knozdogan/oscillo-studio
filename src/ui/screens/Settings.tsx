@@ -10,7 +10,7 @@ import { startMic } from '../mic';
 import { data, setData, setLang, setSettings, settings } from '../../state/store';
 import { defaults, exportJson, importJson, type Settings } from '../../store/storage';
 import { isMobile, politeMsg, shortcutsOpen } from '../../state/ui';
-import { levelPct } from '../logic';
+import { levelPct, StartGuard } from '../logic';
 import { Segmented } from '../components/Shared';
 
 const SECTIONS = ['tuning', 'input', 'timing', 'display', 'data'] as const;
@@ -80,6 +80,8 @@ export function SettingsScreen() {
   const fileRef = useRef<HTMLInputElement>(null);
   const calRef = useRef<{ run: CalibrationRun; metro: Metronome; off: () => void; iv: ReturnType<typeof setInterval> } | null>(null);
   const showInput = mobile || sec === 'input';
+  const calStarting = useRef(new StartGuard());
+  const alive = useRef(true);
 
   const set = (p: Partial<Settings>) => setSettings(p);
 
@@ -98,22 +100,25 @@ export function SettingsScreen() {
   }, [showInput]);
 
   // Stop a running calibration when leaving.
-  useEffect(() => () => stopCal(), []);
+  useEffect(() => () => { alive.current = false; stopCal(); }, []);
 
-  function stopCal() {
+  /** Ends the run's metronome, listener and timer; `release` also stops the mic. */
+  function stopCal(release = true) {
     const c = calRef.current;
     if (!c) return;
     c.metro.stop(); c.off(); clearInterval(c.iv);
     calRef.current = null;
+    if (!release) return;
     engine.setMode('idle');
     engine.stop();
   }
 
-  async function startCal() {
+  const startCal = () => calStarting.current.run(async () => {
     if (calRef.current) return;
     const ctx = engine.ensureContext();
     engine.setMode('onset');
-    if (!(await startMic())) return;
+    if (!(await startMic()) || !alive.current) return;
+    stopCal(false); // never two runs at once
     engine.setMode('onset');
     const run = new CalibrationRun();
     const metro = new Metronome(ctx, { bpm: CAL_BPM, click: true, mobile });
@@ -131,7 +136,7 @@ export function SettingsScreen() {
     calRef.current = { run, metro, off, iv };
     metro.start(1, 0.12, 4 + CAL_CLICKS);
     setCal({ state: 'running', n: 0 });
-  }
+  });
 
   const doExport = () => {
     const blob = new Blob([exportJson(data.value)], { type: 'application/json' });

@@ -16,6 +16,18 @@ describe('BeatScheduler', () => {
     expect(first.beatInBar).toBe(0);
   });
 
+  it('knows the count-in end at start, before any beat is booked', () => {
+    const s = new BeatScheduler({ bpm: 120 });
+    s.start(1.12);
+    expect(s.startTime).toBe(1.12);
+    expect(s.countInEnd).toBeCloseTo(3.12, 9);
+    const first = s.advance(10).find((b) => !b.countIn)!;
+    expect(first.time).toBeCloseTo(s.countInEnd, 9);
+    s.setBpm(60); // a later tempo change does not move the recorded count-in end
+    s.advance(20);
+    expect(s.countInEnd).toBeCloseTo(3.12, 9);
+  });
+
   it('applies tempo changes on the next bar line', () => {
     const s = new BeatScheduler({ bpm: 60 });
     s.start(0, 0);

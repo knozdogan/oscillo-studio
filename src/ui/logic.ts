@@ -30,6 +30,21 @@ export function beatAt(beats: Beat[], heard: number): Beat | null {
 /** Count-in number 4-3-2-1 for the heard beat. */
 export const countInNumber = (b: Beat | null) => (b && b.countIn ? 4 - b.beatInBar : 4);
 
+/**
+ * Re-entry guard for async starts (a double tap or Space while the mic prompt is open): a call made
+ * while one is in flight is ignored, so a screen never builds a second metronome it cannot stop.
+ */
+export class StartGuard {
+  private busy = false;
+  get pending() { return this.busy; }
+  /** Runs `fn` unless a run is in flight; resolves false when the call was ignored. */
+  async run(fn: () => Promise<void>): Promise<boolean> {
+    if (this.busy) return false;
+    this.busy = true;
+    try { await fn(); return true; } finally { this.busy = false; }
+  }
+}
+
 /** m:ss, rounding up so the clock reads 1:00 at the start and 0:00 only at the end. */
 export const clock = (s: number) => {
   const v = Math.ceil(s);

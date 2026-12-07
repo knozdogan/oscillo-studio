@@ -14,6 +14,7 @@ import { isMobile, politeMsg } from '../../state/ui';
 import { useKeys } from '../keys';
 import { startMic } from '../mic';
 import { beatAt, clock, countInNumber, DrillsAside, DrillTabs } from '../components/Drills';
+import { StartGuard } from '../logic';
 import { CheckIcon, PauseIcon, PlayIcon } from '../components/icons';
 import { LiveNeck, MiniNeck, NextDots } from '../components/Neck';
 import { CountIn, LiveHeader, MetronomeBox } from '../components/Shared';
@@ -37,6 +38,8 @@ export function PracticeScreen() {
   const beats = useRef<Beat[]>([]);
   const drillRef = useRef(drill);
   drillRef.current = drill;
+  const starting = useRef(new StartGuard());
+  const alive = useRef(true);
 
   const stopAudio = () => { metro.current?.stop(); metro.current = null; };
 
@@ -59,7 +62,7 @@ export function PracticeScreen() {
   }, []);
 
   // Leaving the screen ends the drill and releases the mic.
-  useEffect(() => () => { stopAudio(); engine.setMode('idle'); engine.stop(); }, []);
+  useEffect(() => () => { alive.current = false; stopAudio(); engine.setMode('idle'); engine.stop(); }, []);
 
   // A new pair resets everything.
   useEffect(() => { stopAudio(); if (engine.active) { engine.setMode('idle'); engine.stop(); } setSummary(null); reportR.current = {}; engine.send({ type: 'chord', targets: pair, open, a4: st.a4 }); }, [pairIdx, st.tuning, st.a4]);
@@ -75,21 +78,22 @@ export function PracticeScreen() {
     engine.stop();
   }
 
-  async function begin() {
+  const begin = () => starting.current.run(async () => {
     const ctx = engine.ensureContext();
     engine.send({ type: 'chord', targets: pair, open, a4: st.a4 });
     engine.setMode('chord');
-    if (!(await startMic())) return;
+    if (!(await startMic()) || !alive.current) return;
+    stopAudio(); // never leave a running metronome behind
     setSummary(null);
     beats.current = [];
     const m = new Metronome(ctx, { bpm: st.bpm, click: st.clickSound, mobile });
     m.onBeat((b) => { beats.current.push(b); if (beats.current.length > 16) beats.current.shift(); });
     metro.current = m;
     m.start(1);
-    const first = beats.current[0];
-    drill.start((first?.time ?? ctx.currentTime) + (4 * 60) / st.bpm);
+    // From the grid, not from beats.current: on desktop the first click is not booked yet (lookahead).
+    drill.start(m.grid.countInEnd);
     rerender((x) => x + 1);
-  }
+  });
 
   const toggle = () => {
     if (drill.phase === 'running' || drill.phase === 'countIn') { drill.pause(engine.now()); stopAudio(); rerender((x) => x + 1); }

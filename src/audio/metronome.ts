@@ -32,6 +32,8 @@ export class BeatScheduler {
   readonly beatsPerBar: number;
   private countInBeats: number;
   private maxBeats = Infinity;
+  private t0 = 0;
+  private t1 = 0;
 
   constructor(opts: { bpm: number; beatsPerBar?: number; countInBars?: number }) {
     this.bpm = clampBpm(opts.bpm);
@@ -41,12 +43,17 @@ export class BeatScheduler {
 
   get isRunning() { return this.running; }
   get tempo() { return this.pending ?? this.bpm; }
+  /** Time of the first beat (set by start(), before any beat is scheduled). */
+  get startTime() { return this.t0; }
+  /** Time of the first beat after the count-in (the count-in plays at the start tempo). */
+  get countInEnd() { return this.t1; }
 
   /** Starts the grid at `t0`. `maxBeats` (count-in included) stops it after that many beats. */
   start(t0: number, countInBars = 1, maxBeats = Infinity) {
-    this.next = t0; this.index = 0; this.running = true; this.maxBeats = maxBeats;
+    this.next = t0; this.t0 = t0; this.index = 0; this.running = true; this.maxBeats = maxBeats;
     this.countInBeats = countInBars * this.beatsPerBar;
     if (this.pending) { this.bpm = this.pending; this.pending = null; }
+    this.t1 = t0 + (this.countInBeats * 60) / this.bpm;
   }
 
   stop() { this.running = false; }
