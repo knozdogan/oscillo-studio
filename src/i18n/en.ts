@@ -4,7 +4,7 @@ export const en = {
   micIdle: 'Mic idle', listening: 'Listening', paused: 'Paused',
   skip: 'Skip to content',
   // Mic access
-  stepsAria: 'Setup steps', s1: 'Allow the mic', s2: 'Check your input', s3: 'Tune up',
+  stepsAria: 'Setup steps', step1: 'Allow the mic', step2: 'Check your input', step3: 'Tune up',
   introTitle: 'Let oscillo hear your guitar', introBody: 'The tuner and the chord checks listen through your microphone. Your browser will ask first.',
   p1h: 'Audio never leaves your device.', p1t: 'Nothing is recorded, uploaded or shared.',
   p2h: 'Best input:', p2t: 'a USB audio interface, or the mic close to your amp speaker.',
