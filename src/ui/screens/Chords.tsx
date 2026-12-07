@@ -45,6 +45,9 @@ export function ChordsScreen() {
   const [, tick] = useState(0);
   const sbsRef = useRef<SbsRun | null>(null);
   sbsRef.current = sbs;
+  // The worker listener lives per chord; it reads the current tuning and A4 through this ref.
+  const cfgR = useRef({ id, open, a4: st.a4 });
+  cfgR.current = { id, open, a4: st.a4 };
   const listening = engine.status.value === 'on';
 
   const configure = () => engine.send({ type: 'chord', targets: [id], open, a4: st.a4 });
@@ -87,7 +90,8 @@ export function ChordsScreen() {
   useEffect(() => () => { engine.setMode('idle'); engine.stop(); }, []);
 
   function armSbs(next: number) {
-    if (next >= 0) { engine.send({ type: 'sbs', chord: id, string: next, open, a4: st.a4 }); engine.setMode('sbs'); }
+    const c = cfgR.current;
+    if (next >= 0) { engine.send({ type: 'sbs', chord: c.id, string: next, open: c.open, a4: c.a4 }); engine.setMode('sbs'); }
     else engine.setMode('chord');
     tick((x) => x + 1);
   }

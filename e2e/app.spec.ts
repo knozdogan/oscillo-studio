@@ -56,6 +56,17 @@ test('tuner hears the fake-mic A2 as string 5 / A', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+test('tuner listens when the browser cannot report the mic permission', async ({ page }) => {
+  // Browsers without a "microphone" permission name make permissions.query reject ("unknown").
+  await page.addInitScript(() => {
+    const q = navigator.permissions.query.bind(navigator.permissions);
+    navigator.permissions.query = (d: PermissionDescriptor) => (d.name === ('microphone' as PermissionName) ? Promise.reject(new TypeError('unsupported')) : q(d));
+  });
+  await page.goto('./#/tune');
+  await expect(page.getByText('Listening', { exact: true }).first()).toBeVisible({ timeout: 10_000 });
+  expect(new URL(page.url()).hash).toBe('#/tune');
+});
+
 test('the production build carries the strict CSP', async ({ page }) => {
   await page.goto('./#/tune');
   const csp = await page.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute('content');

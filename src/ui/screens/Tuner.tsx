@@ -31,6 +31,9 @@ export function TunerScreen() {
   const [locked, setLocked] = useState(-1);
   const [trail, setTrail] = useState<(number | null)[]>(() => Array(TRAIL_POINTS).fill(null));
   const [tone, setTone] = useState<{ stop: () => void } | null>(null);
+  /** The latest reference tone started here; an older tone's end must not touch the state. */
+  const toneRef = useRef<{ stop: () => void } | null>(null);
+  const alive = useRef(true);
   const progress = useMemo(() => new TunerProgress(loadTuned()), []);
   const [, bump] = useState(0);
   const last = useRef<TunerReading | null>(null);
@@ -66,13 +69,14 @@ export function TunerScreen() {
       if (engine.active) return;
       const p = await engine.permission();
       if (cancelled) return;
-      if (p === 'granted') await listen(); else navigate('mic');
+      // 'unknown' (no Permissions API for the mic): just try. A real refusal opens the mic help via startMic.
+      if (p === 'granted' || p === 'unknown') await listen(); else navigate('mic');
     })();
     const resumeOnGesture = () => { if (engine.ctx?.state === 'suspended' && engine.status.value === 'on') void engine.ctx.resume(); };
     window.addEventListener('pointerdown', resumeOnGesture);
     window.addEventListener('keydown', resumeOnGesture);
     return () => {
-      cancelled = true; off();
+      cancelled = true; alive.current = false; off();
       window.removeEventListener('pointerdown', resumeOnGesture);
       window.removeEventListener('keydown', resumeOnGesture);
       engine.setMode('idle');
@@ -113,8 +117,15 @@ export function TunerScreen() {
     const ctx = engine.ensureContext();
     engine.setMode('idle'); // the mic would hear the speaker
     const h = playRefTone(ctx, midiToFreq(open[s], st.a4));
+    toneRef.current = h;
     setTone(h);
-    void h.done.then(() => { setTone(null); engine.setMode('tuner'); });
+    // After unmount the next screen owns the engine mode; a replaced tone's end is not ours either.
+    void h.done.then(() => {
+      if (!alive.current || toneRef.current !== h) return;
+      toneRef.current = null;
+      setTone(null);
+      engine.setMode('tuner');
+    });
   };
 
   useKeys((e) => {
